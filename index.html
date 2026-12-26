@@ -230,6 +230,27 @@
                         <span>立即上傳雲端</span>
                     </button>
                 </div>
+                <!-- 新增：前台 / 後台專屬網址一鍵複製 -->
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                    <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="link" class="w-3.5 h-3.5 text-indigo-500"></i>
+                        <span>前台 / 後台專屬網址</span>
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 min-w-0 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+                            <p class="text-[10px] font-bold text-emerald-700">🌐 前台公開網址（僅供觀看）</p>
+                            <p id="publicShareUrlText" class="text-[10px] text-emerald-800/80 truncate"></p>
+                        </div>
+                        <button type="button" onclick="copyShareUrl('public')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0 transition">複製</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                            <p class="text-[10px] font-bold text-slate-600">🔒 後台管理網址（管理員專用）</p>
+                            <p id="adminShareUrlText" class="text-[10px] text-slate-500 truncate"></p>
+                        </div>
+                        <button type="button" onclick="copyShareUrl('admin')" class="px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">複製</button>
+                    </div>
+                </div>
                 <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                     <button type="button" onclick="clearCloudUrl()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-medium transition">解除連結</button>
                     <div class="flex items-center gap-2">
@@ -398,6 +419,23 @@
                         <button type="button" onclick="clearCustomImage()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl shrink-0 transition">移除圖片</button>
                     </div>
                 </div>
+                <!-- 新增：我的專屬圖庫 -->
+                <div class="pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="images" class="w-3.5 h-3.5 text-purple-500"></i>
+                            <span>我的專屬圖庫（可存多張）</span>
+                        </label>
+                        <label class="cursor-pointer px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-[11px] font-bold transition">
+                            + 上傳至圖庫
+                            <input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div id="styleGalleryGrid" class="grid grid-cols-4 gap-2 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-2xl border border-slate-200/70">
+                        <div class="col-span-4 text-center py-4 text-[11px] text-slate-400">尚未上傳圖庫圖片</div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-1">點擊圖片即可設為左上角 Logo，海報背景也能直接套用。</p>
+                </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('styleModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
                     <button type="button" onclick="saveStyleSettings()" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-medium shadow-md shadow-purple-200 transition">套用設定</button>
@@ -470,6 +508,8 @@
                                 <input type="file" id="posterBgInput" accept="image/*" onchange="handlePosterBgUpload(event)" class="block w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer">
                                 <button type="button" onclick="clearPosterBg()" class="px-2 py-1 text-[11px] text-rose-600 hover:bg-rose-50 rounded-lg shrink-0">移除</button>
                             </div>
+                            <!-- 從圖庫快速套用海報背景 -->
+                            <div id="posterGalleryPicker" class="mt-2 flex gap-1.5 overflow-x-auto pb-1"></div>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1.5">海報配色風格</label>
@@ -515,6 +555,7 @@
             activeCategory: 'all',
             events: [],
             cloudUrl: DEFAULT_CLOUD_URL,
+            gallery: [], // 存放專屬圖庫圖片 (Base64)
             style: {
                 title: '我的專屬行事曆',
                 emoji: '🪷',
@@ -553,6 +594,7 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed.events)) state.events = parsed.events;
+                    if (Array.isArray(parsed.gallery)) state.gallery = parsed.gallery;
                     if (parsed.style) state.style = { ...state.style, ...parsed.style };
                     if (parsed.cloudUrl) state.cloudUrl = parsed.cloudUrl;
                 }
@@ -568,6 +610,7 @@
             try {
                 localStorage.setItem('personal_calendar_data_v1', JSON.stringify({
                     events: state.events,
+                    gallery: state.gallery,
                     style: state.style,
                     cloudUrl: state.cloudUrl
                 }));
@@ -579,50 +622,13 @@
             }
         }
 
-        // ====== 一鍵複製 LINE 公告文字 ======
-        function copyLineAnnouncement() {
-            const year = state.currentDate.getFullYear();
-            const month = state.currentDate.getMonth() + 1;
-            const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
-            const monthEvents = getFilteredEvents()
-                .filter(e => {
-                    if (e.date.startsWith(monthPrefix)) return true;
-                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
-                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
-                    return false;
-                })
-                .sort((a, b) => a.date.localeCompare(b.date));
-
-            if (monthEvents.length === 0) {
-                showToast('本月沒有可複製的行程', true);
-                return;
-            }
-
-            let text = `【${state.style.title}｜${year}年${month}月行程公告】\n\n`;
-            Object.values(CATEGORIES).forEach(cat => {
-                const catEvents = monthEvents.filter(e => e.category === cat.id);
-                if (catEvents.length === 0) return;
-                text += `${cat.emoji} ${cat.label}\n`;
-                catEvents.forEach(ev => {
-                    const d = ev.displayRange || ev.date.slice(5).replace('-', '/');
-                    text += `• ${d}　${ev.title}\n`;
-                });
-                text += `\n`;
+        // ====== 篩選與雲端同步輔助函式（已完整補齊） ======
+        function getFilteredEvents() {
+            return state.events.filter(ev => {
+                if (state.viewMode === 'public' && ev.visibility === 'internal') return false;
+                if (state.activeCategory !== 'all' && ev.category !== state.activeCategory) return false;
+                return true;
             });
-            text += `※ 歡迎轉發分享`;
-
-            navigator.clipboard.writeText(text).then(() => {
-                showToast('已複製本月公告！可直接貼到 LINE 群組');
-            }).catch(() => {
-                showToast('複製失敗，請手動選取複製', true);
-            });
-        }
-
-        // ====== 雲端同步功能 (Google Apps Script /exec) ======
-        function openCloudModal() {
-            if (IS_PUBLIC_ONLY_MODE) return;
-            document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
-            openModal('cloudModal');
         }
 
         function saveCloudUrl() {
@@ -686,6 +692,8 @@
                     renderCalendar();
                     renderSidebarList();
                     if (showSuccessToast) showToast('已從雲端同步最新行程！');
+                } else {
+                    if (showSuccessToast) showToast('雲端尚無資料或格式不符', true);
                 }
             } catch (err) {
                 console.error('雲端讀取失敗:', err);
@@ -714,7 +722,7 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: payload
                 });
-                if (showSuccessToast) showToast('已成功上傳至雲端試算表！');
+                if (showSuccessToast) showToast('已成功上傳至雲端！');
             } catch (err) {
                 console.error('雲端上傳失敗:', err);
                 if (showSuccessToast) showToast('雲端上傳失敗，請檢查網路或網址', true);
@@ -722,12 +730,66 @@
                 updateCloudStatusBadge(false);
             }
         }
+        // ===================================================
 
-        function getFilteredEvents() {
-            return state.events.filter(ev => {
-                if (state.viewMode === 'public' && ev.visibility === 'internal') return false;
-                if (state.activeCategory !== 'all' && ev.category !== state.activeCategory) return false;
-                return true;
+        // ====== 一鍵複製 LINE 公告文字 ======
+        function copyLineAnnouncement() {
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth() + 1;
+            const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
+            const monthEvents = getFilteredEvents()
+                .filter(e => {
+                    if (e.date.startsWith(monthPrefix)) return true;
+                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
+                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
+                    return false;
+                })
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (monthEvents.length === 0) {
+                showToast('本月沒有可複製的行程', true);
+                return;
+            }
+
+            let text = `【${state.style.title}｜${year}年${month}月行程公告】\n\n`;
+            Object.values(CATEGORIES).forEach(cat => {
+                const catEvents = monthEvents.filter(e => e.category === cat.id);
+                if (catEvents.length === 0) return;
+                text += `${cat.emoji} ${cat.label}\n`;
+                catEvents.forEach(ev => {
+                    const d = ev.displayRange || ev.date.slice(5).replace('-', '/');
+                    text += `• ${d}　${ev.title}\n`;
+                });
+                text += `\n`;
+            });
+            text += `※ 歡迎轉發分享`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('已複製本月公告！可直接貼到 LINE 群組');
+            }).catch(() => {
+                showToast('複製失敗，請手動選取複製', true);
+            });
+        }
+
+        // ====== 雲端同步視窗 ======
+        function openCloudModal() {
+            if (IS_PUBLIC_ONLY_MODE) return;
+            document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
+            const baseUrl = window.location.origin + window.location.pathname;
+            const pubEl = document.getElementById('publicShareUrlText');
+            const admEl = document.getElementById('adminShareUrlText');
+            if (pubEl) pubEl.textContent = `${baseUrl}?mode=public`;
+            if (admEl) admEl.textContent = baseUrl;
+            openModal('cloudModal');
+        }
+
+        function copyShareUrl(type) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const targetUrl = type === 'public' ? `${baseUrl}?mode=public` : baseUrl;
+            navigator.clipboard.writeText(targetUrl).then(() => {
+                showToast(type === 'public' ? '已複製前台公開網址！' : '已複製後台管理網址！');
+            }).catch(() => {
+                showToast('複製失敗，請手動選取', true);
             });
         }
 
@@ -1303,7 +1365,29 @@
             document.getElementById('posterTitleInput').value = state.style.title || '重要行事曆';
             document.getElementById('posterFooterInput').value = `${state.style.title} · 歡迎轉發分享`;
             initPosterEventSelection();
+            renderPosterGalleryPicker();
             openModal('posterModal');
+        }
+
+        function renderPosterGalleryPicker() {
+            const picker = document.getElementById('posterGalleryPicker');
+            if (!picker) return;
+            if (!state.gallery || state.gallery.length === 0) {
+                picker.innerHTML = '';
+                return;
+            }
+            picker.innerHTML = state.gallery.map((src, idx) => `
+                <button type="button" onclick="selectPosterBgFromGallery(${idx})" class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 hover:border-amber-500 shrink-0 transition" title="套用為海報背景">
+                    <img src="${src}" class="w-full h-full object-cover">
+                </button>
+            `).join('');
+        }
+
+        function selectPosterBgFromGallery(idx) {
+            if (!state.gallery[idx]) return;
+            posterBgImage = state.gallery[idx];
+            renderPosterPreview();
+            showToast('已套用圖庫圖片為海報背景');
         }
 
         function setPosterTheme(theme) {
@@ -1387,7 +1471,56 @@
             if (IS_PUBLIC_ONLY_MODE) return;
             document.getElementById('styleTitleInput').value = state.style.title;
             document.getElementById('styleEmojiInput').value = state.style.emoji;
+            renderStyleGallery();
             openModal('styleModal');
+        }
+
+        function handleGalleryUpload(e) {
+            const files = Array.from(e.target.files || []);
+            if (files.length === 0) return;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    state.gallery.push(evt.target.result);
+                    saveToStorage(false);
+                    renderStyleGallery();
+                    renderPosterGalleryPicker();
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+            showToast(`已新增 ${files.length} 張圖片到圖庫！`);
+        }
+
+        function renderStyleGallery() {
+            const grid = document.getElementById('styleGalleryGrid');
+            if (!grid) return;
+            if (!state.gallery || state.gallery.length === 0) {
+                grid.innerHTML = `<div class="col-span-4 text-center py-4 text-[11px] text-slate-400">尚未上傳圖庫圖片</div>`;
+                return;
+            }
+            grid.innerHTML = state.gallery.map((src, idx) => `
+                <div class="relative group aspect-square rounded-xl overflow-hidden border-2 ${state.style.imageUrl === src ? 'border-purple-500' : 'border-white'} shadow-sm bg-white">
+                    <img src="${src}" onclick="selectGalleryAsLogo(${idx})" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" title="設為左上角 Logo">
+                    <button type="button" onclick="event.stopPropagation(); removeFromGallery(${idx})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-500/90 text-white text-[10px] opacity-0 group-hover:opacity-100 transition flex items-center justify-center" title="從圖庫刪除">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function selectGalleryAsLogo(idx) {
+            if (!state.gallery[idx]) return;
+            state.style.imageUrl = state.gallery[idx];
+            applyStyleToUI();
+            renderStyleGallery();
+            showToast('已套用為左上角 Logo');
+        }
+
+        function removeFromGallery(idx) {
+            state.gallery.splice(idx, 1);
+            saveToStorage(false);
+            renderStyleGallery();
+            renderPosterGalleryPicker();
+            showToast('已從圖庫移除');
         }
         function pickEmoji(emoji) { document.getElementById('styleEmojiInput').value = emoji; }
         function handleImageUpload(e) {
