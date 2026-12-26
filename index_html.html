@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>專屬風格行事曆</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- 引入 html2canvas 支援海報一鍵下載圖片 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80 px-4 sm:px-6 py-3 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- 左側：個人風格標題與頭像 -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-3">
+                    <button id="brandIconBtn" onclick="openStyleModal()" class="relative group w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-md overflow-hidden border-2 border-white transition transform hover:scale-105" title="點擊更換專屬圖案">
+                        <span id="brandIconEmoji" class="text-2xl">🪷</span>
+                        <img id="brandIconImg" src="" alt="Brand Icon" class="hidden w-full h-full object-cover">
+                        <div class="admin-only absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                            <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                        </div>
+                    </button>
+                    <div>
+                        <h1 id="calendarTitle" class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight cursor-pointer hover:text-indigo-600 transition" onclick="openStyleModal()">我的專屬行事曆</h1>
+                        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                            <span>清晰整理每一天的精彩行程</span>
+                            <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機模式
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 手機版快速新增按鈕（僅管理模式顯示） -->
+                <button onclick="openEventModal()" class="admin-only sm:hidden p-2.5 bg-indigo-600 text-white rounded-xl shadow-sm active:scale-95">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 右側：操作按鈕與公開/內部切換 -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
+                <!-- 檢視權限切換器（僅管理模式顯示） -->
+                <div class="admin-only bg-slate-200/70 p-1 rounded-xl flex items-center text-xs sm:text-sm font-medium">
+                    <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-slate-800 shadow-sm">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-500"></i>
+                        <span>內部完整檢視</span>
+                    </button>
+                    <button id="viewModePublic" onclick="setViewMode('public')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        <span>對外公開預覽</span>
+                    </button>
+                </div>
+
+                <!-- 一鍵複製文字公告（給 LINE 群組用） -->
+                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月/篩選後的行程文字，直接貼到 LINE 群組">
+                    <i data-lucide="copy" class="w-4 h-4 text-emerald-600"></i>
+                    <span class="hidden md:inline">複製公告</span>
+                </button>
+
+                <!-- 雲端同步按鈕（僅管理模式顯示） -->
+                <button onclick="openCloudModal()" class="admin-only px-3 py-2 bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i>
+                    <span class="hidden md:inline">雲端同步</span>
+                </button>
+
+                <button onclick="openStyleModal()" class="admin-only px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="palette" class="w-4 h-4 text-purple-500"></i>
+                    <span class="hidden md:inline">風格與圖案</span>
+                </button>
+
+                <button onclick="openPosterModal()" class="px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="image" class="w-4 h-4 text-amber-600"></i>
+                    <span>製作轉發海報</span>
+                </button>
+
+                <button onclick="openBulkModal()" class="admin-only px-3 py-2 bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="list-plus" class="w-4 h-4"></i>
+                    <span>條列式匯入</span>
+                </button>
+
+                <button onclick="openEventModal()" class="admin-only hidden sm:flex px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition items-center gap-1.5 shadow-md shadow-indigo-200 active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>新增行程</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col md:flex-row items-start gap-4 transition-all duration-300">
+        
+        <!-- 左側展開欄位 -->
+        <aside id="leftSidebar" class="w-full md:w-48 flex flex-col gap-2.5 shrink-0 md:sticky md:top-20 transition-all duration-300">
+            
+            <!-- 公開模式提示橫幅 -->
+            <div id="publicBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-emerald-800 text-xs shadow-sm">
+                <div class="flex items-start gap-2">
+                    <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold">目前為「對外公開檢視」</p>
+                        <p class="text-[11px] text-emerald-700/90 mt-0.5">已自動隱藏所有「僅內部可看」的行程。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分類篩選卡片 -->
+            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold text-slate-700 flex items-center gap-1">分類</h2>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnShowAll" onclick="setCategoryFilter('all')" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 transition">全部</button>
+                        <button onclick="toggleSidebar()" class="hidden md:flex p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="收合側欄（滿版行事曆）">
+                            <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="categoryFilters" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <!-- 近期/當日行程清單 -->
+            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200/80 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold text-slate-700">
+                        <span id="sidebarListTitle">本月細項</span>
+                    </h2>
+                    <span id="eventCountBadge" class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-medium">0 筆</span>
+                </div>
+                <div id="upcomingEventsList" class="space-y-1.5 overflow-y-auto md:max-h-[calc(100vh-300px)] min-h-[160px] pr-0.5"></div>
+            </div>
+        </aside>
+
+        <!-- 右側主區域：月曆檢視 -->
+        <section class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-6 flex flex-col min-w-0">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button id="expandSidebarBtn" onclick="toggleSidebar()" class="hidden p-2 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-xl transition flex items-center gap-1.5 text-xs font-medium" title="展開左側分類與細項">
+                        <i data-lucide="panel-left-open" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">分類與細項</span>
+                    </button>
+                    <h2 id="currentMonthYear" class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">2026年 12月</h2>
+                    <button onclick="goToToday()" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition">回到今天</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="changeMonth(-1)" class="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition" title="上個月">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="changeMonth(1)" class="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition" title="下個月">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <div class="text-rose-400">日</div>
+                <div>一</div>
+                <div>二</div>
+                <div>三</div>
+                <div>四</div>
+                <div>五</div>
+                <div class="text-indigo-400">六</div>
+            </div>
+
+            <div id="calendarGrid" class="flex flex-col gap-1 sm:gap-1.5 flex-1"></div>
+        </section>
+    </main>
+
+    <!-- 提示訊息框 (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium pointer-events-none">
+        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">已儲存</span>
+    </div>
+
+    <!-- Modal 0: 雲端同步設定 (/exec 網址) -->
+    <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'cloudModal')">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-sky-50/60">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-5 h-5 text-sky-600"></i>
+                    <h3 class="text-lg font-bold text-slate-800">雲端同步設定</h3>
+                </div>
+                <button onclick="closeModal('cloudModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-3 text-xs text-sky-800 space-y-1">
+                    <p class="font-bold">💡 提示：</p>
+                    <p>貼上部署後的 Google Apps Script 網址（結尾為 <b>/exec</b>）。目前已幫您內建預設網址，所有同事打開網頁都會自動連線！</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Google Apps Script 網址 (/exec)</label>
+                    <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 outline-none text-xs transition">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="syncFromCloud(true)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
+                        <span>從雲端讀取</span>
+                    </button>
+                    <button type="button" onclick="syncToCloud(true)" class="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                        <span>立即上傳雲端</span>
+                    </button>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <button type="button" onclick="clearCloudUrl()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-medium transition">解除連結</button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeModal('cloudModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                        <button type="button" onclick="saveCloudUrl()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-medium shadow-md shadow-sky-200 transition">儲存網址</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1: 新增/編輯單筆行程 -->
+    <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'eventModal')">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+                <h3 id="eventModalTitle" class="text-lg font-bold text-slate-800">新增行程</h3>
+                <button onclick="closeModal('eventModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="eventForm" onsubmit="saveEvent(event)" class="p-6 space-y-4">
+                <input type="hidden" id="eventId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">行程標題 *</label>
+                    <input type="text" id="eventTitle" required placeholder="例如：藥師法會、志工培訓..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">日期 *</label>
+                        <input type="date" id="eventDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">時間 (選填)</label>
+                        <input type="time" id="eventTime" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">分類</label>
+                        <select id="eventCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white transition">
+                            <option value="dharma">🙏 法會</option>
+                            <option value="activity">🎉 活動</option>
+                            <option value="retreat">🪷 護七</option>
+                            <option value="culture">📚 文教</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">貼紙圖案</label>
+                        <input type="text" id="eventEmoji" maxlength="2" placeholder="🙏" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-center transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示權限</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:bg-slate-50 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50 transition">
+                            <input type="radio" name="eventVisibility" value="public" checked class="accent-emerald-600">
+                            <span class="text-xs font-medium text-slate-700">🌐 對外公開顯示</span>
+                        </label>
+                        <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:bg-slate-50 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/50 transition">
+                            <input type="radio" name="eventVisibility" value="internal" class="accent-amber-600">
+                            <span class="text-xs font-medium text-slate-700">🔒 僅內部可看</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">備註 (選填)</label>
+                    <textarea id="eventNotes" rows="2" placeholder="地點、注意事項..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm resize-none transition"></textarea>
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" id="deleteEventBtn" onclick="deleteCurrentEvent()" class="hidden px-3.5 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-sm font-medium transition">刪除</button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('eventModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-md shadow-indigo-200 transition">儲存行程</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: 條列式批次匯入 -->
+    <div id="bulkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'bulkModal')">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-100">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="list-plus" class="w-5 h-5 text-indigo-600"></i>
+                    <h3 class="text-lg font-bold text-slate-800">條列式批次匯入</h3>
+                </div>
+                <button onclick="closeModal('bulkModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1">
+                    <p class="font-bold text-slate-700">📌 智慧匯入說明（支援 Word 行事曆格式）：</p>
+                    <p>• 自動辨識 <b>民國年</b>（如 115/12/31、116/01/15）與跨日區間</p>
+                    <p>• 遇到 <b>法會 / 活動 / 護七 / 文教</b> 標題會自動歸類</p>
+                    <p>• 遇到 <b>其他-不列出</b> 段落會自動設為「🔒 僅內部可看」</p>
+                </div>
+                <div>
+                    <textarea id="bulkText" rows="7" placeholder="直接把整份行事曆內容複製貼上在這裡即可..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm leading-relaxed transition"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">預設分類</label>
+                        <select id="bulkDefaultCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
+                            <option value="dharma">🙏 法會</option>
+                            <option value="activity">🎉 活動</option>
+                            <option value="retreat">🪷 護七</option>
+                            <option value="culture">📚 文教</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">預設權限</label>
+                        <select id="bulkDefaultVisibility" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
+                            <option value="public">🌐 對外公開顯示</option>
+                            <option value="internal">🔒 僅內部可看</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                    <button type="button" onclick="processBulkImport()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-md shadow-indigo-200 transition flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>一鍵解析並匯入</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: 個人風格與圖案 -->
+    <div id="styleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'styleModal')">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-purple-50/50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="palette" class="w-5 h-5 text-purple-600"></i>
+                    <h3 class="text-lg font-bold text-slate-800">風格與圖案設定</h3>
+                </div>
+                <button onclick="closeModal('styleModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">行事曆標題</label>
+                    <input type="text" id="styleTitleInput" placeholder="我的專屬行事曆" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none text-sm transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">代表圖案 (Emoji)</label>
+                    <input type="text" id="styleEmojiInput" maxlength="2" placeholder="🪷" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none text-sm text-center transition mb-2">
+                    <div class="flex flex-wrap gap-1.5 justify-center">
+                        <button type="button" onclick="pickEmoji('🪷')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🪷</button>
+                        <button type="button" onclick="pickEmoji('🙏')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🙏</button>
+                        <button type="button" onclick="pickEmoji('✨')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">✨</button>
+                        <button type="button" onclick="pickEmoji('🌸')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🌸</button>
+                        <button type="button" onclick="pickEmoji('📚')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">📚</button>
+                        <button type="button" onclick="pickEmoji('🗓️')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🗓️</button>
+                        <button type="button" onclick="pickEmoji('🎉')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🎉</button>
+                        <button type="button" onclick="pickEmoji('🌿')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🌿</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">或上傳專屬圖片 / Logo</label>
+                    <div class="flex items-center gap-2">
+                        <input type="file" id="styleImageInput" accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer">
+                        <button type="button" onclick="clearCustomImage()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl shrink-0 transition">移除圖片</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('styleModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                    <button type="button" onclick="saveStyleSettings()" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-medium shadow-md shadow-purple-200 transition">套用設定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: 群組轉發海報產生器 -->
+    <div id="posterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'posterModal')">
+        <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[92vh] shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/60 shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="image" class="w-5 h-5 text-amber-600"></i>
+                    <h3 class="text-lg font-bold text-slate-800">製作群組轉發海報</h3>
+                </div>
+                <button onclick="closeModal('posterModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-6 flex flex-col lg:flex-row gap-6 bg-slate-100/70">
+                <div class="w-full lg:w-64 shrink-0 space-y-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報主標題</label>
+                            <input type="text" id="posterTitleInput" value="一一六年度重要行事曆" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報副標題</label>
+                            <input type="text" id="posterSubtitleInput" value="" placeholder="留白則自動顯示公開/內部" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">頁尾文字</label>
+                            <input type="text" id="posterFooterInput" value="" placeholder="例如：歡迎轉發分享" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示範圍</label>
+                            <select id="posterScope" onchange="initPosterEventSelection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
+                                <option value="all_visible">所有已篩選行程（適合全年/半年）</option>
+                                <option value="current_month">僅目前檢視月份</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-slate-600">挑選要放上的行程</label>
+                                <div class="flex items-center gap-2 text-[11px]">
+                                    <button type="button" onclick="toggleAllPosterEvents(true)" class="text-amber-700 hover:underline font-medium">全選</button>
+                                    <button type="button" onclick="toggleAllPosterEvents(false)" class="text-slate-400 hover:underline">全不選</button>
+                                </div>
+                            </div>
+                            <div id="posterEventSelector" class="max-h-40 overflow-y-auto space-y-1 pr-1 border border-slate-100 rounded-xl p-2 bg-slate-50/60"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">字體風格與圖案</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="posterFont" onchange="renderPosterPreview()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
+                                    <option value="sans">現代黑體</option>
+                                    <option value="serif">典雅明體</option>
+                                </select>
+                                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
+                                    <input type="checkbox" id="posterShowEmoji" checked onchange="renderPosterPreview()" class="accent-amber-600">
+                                    <span>顯示分類圖示</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">自訂背景圖片 (選填)</label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="file" id="posterBgInput" accept="image/*" onchange="handlePosterBgUpload(event)" class="block w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer">
+                                <button type="button" onclick="clearPosterBg()" class="px-2 py-1 text-[11px] text-rose-600 hover:bg-rose-50 rounded-lg shrink-0">移除</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報配色風格</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setPosterTheme('zen')" class="py-2 rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-orange-100 text-amber-900 text-xs font-bold hover:brightness-95 transition">禪意金</button>
+                                <button type="button" onclick="setPosterTheme('jade')" class="py-2 rounded-xl border border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-900 text-xs font-bold hover:brightness-95 transition">清涼綠</button>
+                                <button type="button" onclick="setPosterTheme('ink')" class="py-2 rounded-xl border border-slate-600 bg-gradient-to-br from-slate-800 to-slate-900 text-amber-200 text-xs font-bold hover:brightness-110 transition">水墨雅</button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="downloadPosterImage()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-md shadow-amber-200 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>下載成圖片 (PNG)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex justify-center items-start">
+                    <div id="posterCanvas" class="relative overflow-hidden w-full max-w-[460px] rounded-3xl p-6 shadow-xl border transition-all duration-300 bg-cover bg-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== 【已為您自動填入您的 Google Apps Script /exec 網址】 ======
+        const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzKz0F8KBIgATeRlCK0RZkbnaEbUDxgDRzpYr34OSE7SvM47pEAUTFkX29oq-EaBkM/exec';
+        // =========================================================================
+
+        const urlParams = new URLSearchParams(window.location.search);
+        // 若網址後方加上 ?mode=public，會自動切換為「對外純檢視模式（隱藏編輯按鈕、防誤刪）」
+        const IS_PUBLIC_ONLY_MODE = urlParams.get('mode') === 'public';
+
+        const CATEGORIES = {
+            dharma:   { id: 'dharma',   label: '法會', emoji: '🙏', bg: 'bg-amber-100',   text: 'text-amber-800',   border: 'border-amber-200',   dot: 'bg-amber-500' },
+            activity: { id: 'activity', label: '活動', emoji: '🎉', bg: 'bg-rose-100',    text: 'text-rose-800',    border: 'border-rose-200',    dot: 'bg-rose-500' },
+            retreat:  { id: 'retreat',  label: '護七', emoji: '🪷', bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-500' },
+            culture:  { id: 'culture',  label: '文教', emoji: '📚', bg: 'bg-indigo-100',  text: 'text-indigo-800',  border: 'border-indigo-200',  dot: 'bg-indigo-500' }
+        };
+
+        let state = {
+            currentDate: new Date(2026, 11, 18),
+            viewMode: IS_PUBLIC_ONLY_MODE ? 'public' : 'internal',
+            activeCategory: 'all',
+            events: [],
+            cloudUrl: DEFAULT_CLOUD_URL,
+            style: {
+                title: '我的專屬行事曆',
+                emoji: '🪷',
+                imageUrl: ''
+            }
+        };
+
+        window.onload = function() {
+            loadFromStorage();
+            if (IS_PUBLIC_ONLY_MODE) {
+                state.viewMode = 'public';
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+                document.getElementById('publicBanner').classList.remove('hidden');
+            }
+            applyStyleToUI();
+            updateCloudStatusBadge();
+            renderCategoryFilters();
+            renderCalendar();
+            renderSidebarList();
+            lucide.createIcons();
+
+            if (state.cloudUrl) {
+                syncFromCloud(false);
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    ['cloudModal', 'eventModal', 'bulkModal', 'styleModal', 'posterModal'].forEach(id => closeModal(id));
+                }
+            });
+        };
+
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem('personal_calendar_data_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed.events)) state.events = parsed.events;
+                    if (parsed.style) state.style = { ...state.style, ...parsed.style };
+                    if (parsed.cloudUrl) state.cloudUrl = parsed.cloudUrl;
+                }
+                if (DEFAULT_CLOUD_URL && !state.cloudUrl) {
+                    state.cloudUrl = DEFAULT_CLOUD_URL;
+                }
+            } catch (e) {
+                console.error('讀取儲存資料失敗:', e);
+            }
+        }
+
+        function saveToStorage(triggerCloudSync = true) {
+            try {
+                localStorage.setItem('personal_calendar_data_v1', JSON.stringify({
+                    events: state.events,
+                    style: state.style,
+                    cloudUrl: state.cloudUrl
+                }));
+                if (triggerCloudSync && state.cloudUrl && !IS_PUBLIC_ONLY_MODE) {
+                    syncToCloud(false);
+                }
+            } catch (e) {
+                console.error('儲存資料失敗:', e);
+            }
+        }
+
+        // ====== 一鍵複製 LINE 公告文字 ======
+        function copyLineAnnouncement() {
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth() + 1;
+            const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
+            const monthEvents = getFilteredEvents()
+                .filter(e => {
+                    if (e.date.startsWith(monthPrefix)) return true;
+                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
+                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
+                    return false;
+                })
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (monthEvents.length === 0) {
+                showToast('本月沒有可複製的行程', true);
+                return;
+            }
+
+            let text = `【${state.style.title}｜${year}年${month}月行程公告】\n\n`;
+            Object.values(CATEGORIES).forEach(cat => {
+                const catEvents = monthEvents.filter(e => e.category === cat.id);
+                if (catEvents.length === 0) return;
+                text += `${cat.emoji} ${cat.label}\n`;
+                catEvents.forEach(ev => {
+                    const d = ev.displayRange || ev.date.slice(5).replace('-', '/');
+                    text += `• ${d}　${ev.title}\n`;
+                });
+                text += `\n`;
+            });
+            text += `※ 歡迎轉發分享`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('已複製本月公告！可直接貼到 LINE 群組');
+            }).catch(() => {
+                showToast('複製失敗，請手動選取複製', true);
+            });
+        }
+
+        // ====== 雲端同步功能 (Google Apps Script /exec) ======
+        function openCloudModal() {
+            if (IS_PUBLIC_ONLY_MODE) return;
+            document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
+            openModal('cloudModal');
+        }
+
+        function saveCloudUrl() {
+            const url = document.getElementById('cloudUrlInput').value.trim();
+            if (url && !url.startsWith('https://script.google.com/')) {
+                showToast('請輸入正確的 Google Apps Script 網址 (/exec)', true);
+                return;
+            }
+            state.cloudUrl = url;
+            saveToStorage(false);
+            updateCloudStatusBadge();
+            closeModal('cloudModal');
+            if (url) {
+                showToast('雲端網址已儲存，正在同步...');
+                syncFromCloud(true);
+            } else {
+                showToast('已切換回本機模式');
+            }
+        }
+
+        function clearCloudUrl() {
+            state.cloudUrl = '';
+            document.getElementById('cloudUrlInput').value = '';
+            saveToStorage(false);
+            updateCloudStatusBadge();
+            showToast('已解除雲端連結');
+        }
+
+        function updateCloudStatusBadge(syncing = false) {
+            const badge = document.getElementById('cloudStatusDot');
+            if (!badge) return;
+            if (syncing) {
+                badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>同步中...`;
+            } else if (state.cloudUrl) {
+                badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>雲端已連線`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500';
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機模式`;
+            }
+        }
+
+        async function syncFromCloud(showSuccessToast = true) {
+            if (!state.cloudUrl) {
+                if (showSuccessToast) showToast('請先填寫 /exec 雲端網址', true);
+                return;
+            }
+            updateCloudStatusBadge(true);
+            try {
+                const res = await fetch(state.cloudUrl, { method: 'GET' });
+                const data = await res.json();
+                if (data && Array.isArray(data.events)) {
+                    state.events = data.events;
+                    if (data.style) {
+                        state.style = { ...state.style, ...data.style };
+                        applyStyleToUI();
+                    }
+                    saveToStorage(false);
+                    renderCategoryFilters();
+                    renderCalendar();
+                    renderSidebarList();
+                    if (showSuccessToast) showToast('已從雲端同步最新行程！');
+                }
+            } catch (err) {
+                console.error('雲端讀取失敗:', err);
+                if (showSuccessToast) showToast('雲端讀取失敗，請確認 /exec 網址權限', true);
+            } finally {
+                updateCloudStatusBadge(false);
+            }
+        }
+
+        async function syncToCloud(showSuccessToast = true) {
+            if (!state.cloudUrl) {
+                if (showSuccessToast) showToast('請先填寫 /exec 雲端網址', true);
+                return;
+            }
+            updateCloudStatusBadge(true);
+            try {
+                const payload = JSON.stringify({
+                    events: state.events,
+                    style: {
+                        title: state.style.title,
+                        emoji: state.style.emoji
+                    }
+                });
+                await fetch(state.cloudUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: payload
+                });
+                if (showSuccessToast) showToast('已成功上傳至雲端試算表！');
+            } catch (err) {
+                console.error('雲端上傳失敗:', err);
+                if (showSuccessToast) showToast('雲端上傳失敗，請檢查網路或網址', true);
+            } finally {
+                updateCloudStatusBadge(false);
+            }
+        }
+
+        function getFilteredEvents() {
+            return state.events.filter(ev => {
+                if (state.viewMode === 'public' && ev.visibility === 'internal') return false;
+                if (state.activeCategory !== 'all' && ev.category !== state.activeCategory) return false;
+                return true;
+            });
+        }
+
+        function setViewMode(mode) {
+            if (IS_PUBLIC_ONLY_MODE) return;
+            state.viewMode = mode;
+            const internalBtn = document.getElementById('viewModeInternal');
+            const publicBtn = document.getElementById('viewModePublic');
+            const banner = document.getElementById('publicBanner');
+
+            if (mode === 'internal') {
+                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-slate-800 shadow-sm';
+                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700';
+                banner.classList.add('hidden');
+            } else {
+                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-emerald-700 shadow-sm';
+                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700';
+                banner.classList.remove('hidden');
+            }
+
+            renderCategoryFilters();
+            renderCalendar();
+            renderSidebarList();
+        }
+
+        function setCategoryFilter(catId) {
+            state.activeCategory = catId;
+            renderCategoryFilters();
+            renderCalendar();
+            renderSidebarList();
+        }
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('categoryFilters');
+            if (!container) return;
+
+            const showAllBtn = document.getElementById('btnShowAll');
+            if (showAllBtn) {
+                showAllBtn.className = state.activeCategory === 'all'
+                    ? 'text-[11px] font-bold text-indigo-600'
+                    : 'text-[11px] font-medium text-slate-400 hover:text-indigo-600 transition';
+            }
+
+            container.innerHTML = Object.values(CATEGORIES).map(cat => {
+                const isActive = state.activeCategory === cat.id;
+                const activeClass = isActive
+                    ? `${cat.bg} ${cat.text} ${cat.border} ring-1 ring-current/20`
+                    : 'bg-slate-50/70 text-slate-600 border-slate-100 hover:bg-slate-100';
+                return `
+                    <button onclick="setCategoryFilter('${cat.id}')"
+                        class="px-2 py-1.5 rounded-xl border text-xs font-medium transition flex items-center gap-1.5 ${activeClass}">
+                        <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
+                        <span class="truncate">${cat.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCalendar() {
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth();
+            document.getElementById('currentMonthYear').textContent = `${year}年 ${month + 1}月`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const today = new Date();
+            const filteredEvents = getFilteredEvents();
+
+            const cells = [];
+            for (let i = 0; i < firstDay; i++) cells.push(null);
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                cells.push({ day, dateStr });
+            }
+            while (cells.length % 7 !== 0) cells.push(null);
+
+            for (let w = 0; w < cells.length; w += 7) {
+                const weekCells = cells.slice(w, w + 7);
+                const validDays = weekCells.filter(Boolean);
+                const weekStart = validDays[0].dateStr;
+                const weekEnd = validDays[validDays.length - 1].dateStr;
+
+                const segments = [];
+                filteredEvents.forEach(ev => {
+                    if (ev.dates && Array.isArray(ev.dates) && ev.dates.length > 0) {
+                        const inWeek = weekCells
+                            .map((c, idx) => (c && ev.dates.includes(c.dateStr)) ? idx : -1)
+                            .filter(idx => idx !== -1);
+                        let i = 0;
+                        while (i < inWeek.length) {
+                            let startIdx = inWeek[i];
+                            let endIdx = startIdx;
+                            while (i + 1 < inWeek.length && inWeek[i + 1] === endIdx + 1) {
+                                i++;
+                                endIdx = inWeek[i];
+                            }
+                            segments.push({
+                                ev,
+                                startCol: startIdx,
+                                endCol: endIdx,
+                                isActualStart: weekCells[startIdx].dateStr === ev.date,
+                                isActualEnd: weekCells[endIdx].dateStr === ev.dates[ev.dates.length - 1]
+                            });
+                            i++;
+                        }
+                    } else {
+                        const evStart = ev.date;
+                        const evEnd = ev.endDate || ev.date;
+                        if (evEnd < weekStart || evStart > weekEnd) return;
+
+                        let startCol = -1;
+                        let endCol = -1;
+                        for (let c = 0; c < 7; c++) {
+                            if (!weekCells[c]) continue;
+                            if (weekCells[c].dateStr >= evStart && weekCells[c].dateStr <= evEnd) {
+                                if (startCol === -1) startCol = c;
+                                endCol = c;
+                            }
+                        }
+                        if (startCol !== -1) {
+                            segments.push({
+                                ev,
+                                startCol,
+                                endCol,
+                                isActualStart: weekCells[startCol].dateStr === evStart,
+                                isActualEnd: weekCells[endCol].dateStr === evEnd
+                            });
+                        }
+                    }
+                });
+
+                segments.sort((a, b) => {
+                    if (a.startCol !== b.startCol) return a.startCol - b.startCol;
+                    return (b.endCol - b.startCol) - (a.endCol - a.startCol);
+                });
+
+                const tracks = [];
+                segments.forEach(seg => {
+                    let assigned = -1;
+                    for (let t = 0; t < tracks.length; t++) {
+                        if (tracks[t] < seg.startCol) {
+                            assigned = t;
+                            tracks[t] = seg.endCol;
+                            break;
+                        }
+                    }
+                    if (assigned === -1) {
+                        assigned = tracks.length;
+                        tracks.push(seg.endCol);
+                    }
+                    seg.track = assigned;
+                });
+
+                const bgCellsHtml = weekCells.map(cell => {
+                    if (!cell) return `<div class="bg-slate-50/40 rounded-xl border border-transparent"></div>`;
+                    const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
+                    const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="openEventModal(null, '${cell.dateStr}')"`;
+                    const cursorClass = IS_PUBLIC_ONLY_MODE ? '' : 'cursor-pointer hover:border-slate-300';
+                    return `
+                        <div ${clickAttr}
+                            class="rounded-xl border p-1.5 sm:p-2 transition ${cursorClass} ${isToday ? 'bg-indigo-50/40 border-indigo-300 ring-1 ring-indigo-200' : 'bg-white border-slate-100'}">
+                            <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-600'}">${cell.day}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                const eventsOverlayHtml = segments.map(seg => {
+                    const { ev, startCol, endCol, track, isActualStart, isActualEnd } = seg;
+                    const cat = CATEGORIES[ev.category] || CATEGORIES.dharma;
+                    const span = endCol - startCol + 1;
+                    const roundLeft = isActualStart ? 'rounded-l-lg' : 'rounded-l-none border-l-0';
+                    const roundRight = isActualEnd ? 'rounded-r-lg' : 'rounded-r-none border-r-0';
+                    const internalBadge = ev.visibility === 'internal'
+                        ? `<span class="ml-auto text-[9px] px-1 rounded bg-white/70 border border-current/20 shrink-0">內</span>`
+                        : '';
+                    const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="event.stopPropagation(); openEventModal('${ev.id}')"`;
+                    return `
+                        <button ${clickAttr}
+                            style="grid-column: ${startCol + 1} / span ${span}; grid-row: ${track + 1};"
+                            class="pointer-events-auto text-left px-2 py-0.5 text-[11px] font-medium truncate border ${cat.bg} ${cat.text} ${cat.border} ${roundLeft} ${roundRight} hover:brightness-95 transition flex items-center gap-1 h-6 shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
+                            title="${ev.title}${ev.displayRange ? ' (' + ev.displayRange + ')' : ''}">
+                            <span class="truncate">${ev.title}</span>
+                            ${internalBadge}
+                        </button>
+                    `;
+                }).join('');
+
+                const minRowHeight = Math.max(106, 36 + tracks.length * 28);
+
+                grid.innerHTML += `
+                    <div class="relative" style="min-height: ${minRowHeight}px;">
+                        <div class="grid grid-cols-7 gap-1 sm:gap-1.5 h-full min-h-[inherit]">
+                            ${bgCellsHtml}
+                        </div>
+                        <div class="pointer-events-none absolute inset-x-0 top-8 sm:top-9 px-0.5 sm:px-1 grid grid-cols-7 gap-x-0 gap-y-1">
+                            ${eventsOverlayHtml}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderSidebarList() {
+            const year = state.currentDate.getFullYear();
+            const month = state.currentDate.getMonth() + 1;
+            const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
+            const listEl = document.getElementById('upcomingEventsList');
+            const badge = document.getElementById('eventCountBadge');
+
+            const monthEvents = getFilteredEvents()
+                .filter(e => {
+                    if (e.date.startsWith(monthPrefix)) return true;
+                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
+                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
+                    return false;
+                })
+                .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+
+            badge.textContent = `${monthEvents.length} 筆`;
+
+            if (monthEvents.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">本月尚無符合條件的行程</div>`;
+                return;
+            }
+
+            listEl.innerHTML = monthEvents.map(ev => {
+                const cat = CATEGORIES[ev.category] || CATEGORIES.dharma;
+                const d = ev.date.split('-');
+                const dateLabel = ev.displayRange || `${Number(d[1])}/${Number(d[2])}`;
+                const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="openEventModal('${ev.id}')"`;
+                return `
+                    <div ${clickAttr} class="px-2 py-1.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-white hover:border-slate-200 transition ${IS_PUBLIC_ONLY_MODE ? '' : 'cursor-pointer'} flex items-start gap-2">
+                        <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0 mt-1.5"></span>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <p class="text-xs font-bold text-slate-800 truncate">${ev.title}</p>
+                                ${ev.visibility === 'internal' ? '<span class="text-[9px] bg-amber-100 text-amber-700 px-1 rounded shrink-0">內</span>' : ''}
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-0.5 truncate">${dateLabel}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function changeMonth(delta) {
+            state.currentDate.setMonth(state.currentDate.getMonth() + delta);
+            renderCalendar();
+            renderSidebarList();
+        }
+
+        function goToToday() {
+            state.currentDate = new Date();
+            renderCalendar();
+            renderSidebarList();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const expandBtn = document.getElementById('expandSidebarBtn');
+            const isHidden = sidebar.classList.contains('hidden');
+
+            if (isHidden) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex');
+                expandBtn.classList.add('hidden');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex');
+                expandBtn.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+        function handleBackdropClick(e, id) {
+            if (e.target.id === id) closeModal(id);
+        }
+
+        function openEventModal(id = null, defaultDate = null) {
+            if (IS_PUBLIC_ONLY_MODE) return;
+            const form = document.getElementById('eventForm');
+            form.reset();
+            const delBtn = document.getElementById('deleteEventBtn');
+
+            if (id) {
+                const ev = state.events.find(e => e.id === id);
+                if (!ev) return;
+                document.getElementById('eventModalTitle').textContent = '編輯行程';
+                document.getElementById('eventId').value = ev.id;
+                document.getElementById('eventTitle').value = ev.title;
+                document.getElementById('eventDate').value = ev.date;
+                document.getElementById('eventTime').value = ev.time || '';
+                document.getElementById('eventCategory').value = CATEGORIES[ev.category] ? ev.category : 'dharma';
+                document.getElementById('eventEmoji').value = ev.emoji || '';
+                document.getElementById('eventNotes').value = ev.notes || '';
+                document.querySelector(`input[name="eventVisibility"][value="${ev.visibility || 'public'}"]`).checked = true;
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('eventModalTitle').textContent = '新增行程';
+                document.getElementById('eventId').value = '';
+                const y = state.currentDate.getFullYear();
+                const m = String(state.currentDate.getMonth() + 1).padStart(2, '0');
+                const d = String(new Date().getDate()).padStart(2, '0');
+                document.getElementById('eventDate').value = defaultDate || `${y}-${m}-${d}`;
+                document.getElementById('eventCategory').value = state.activeCategory !== 'all' ? state.activeCategory : 'dharma';
+                delBtn.classList.add('hidden');
+            }
+            openModal('eventModal');
+        }
+
+        function saveEvent(e) {
+            e.preventDefault();
+            const id = document.getElementById('eventId').value;
+            const cat = document.getElementById('eventCategory').value;
+            const evData = {
+                id: id || String(Date.now()),
+                title: document.getElementById('eventTitle').value.trim(),
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                category: cat,
+                emoji: document.getElementById('eventEmoji').value.trim() || CATEGORIES[cat].emoji,
+                visibility: document.querySelector('input[name="eventVisibility"]:checked').value,
+                notes: document.getElementById('eventNotes').value.trim()
+            };
+
+            if (id) {
+                const idx = state.events.findIndex(item => item.id === id);
+                if (idx !== -1) state.events[idx] = evData;
+                showToast('已更新行程');
+            } else {
+                state.events.push(evData);
+                showToast('已新增行程');
+            }
+
+            saveToStorage(true);
+            closeModal('eventModal');
+            renderCategoryFilters();
+            renderCalendar();
+            renderSidebarList();
+        }
+
+        function deleteCurrentEvent() {
+            const id = document.getElementById('eventId').value;
+            if (!id) return;
+            state.events = state.events.filter(e => e.id !== id);
+            saveToStorage(true);
+            closeModal('eventModal');
+            renderCategoryFilters();
+            renderCalendar();
+            renderSidebarList();
+            showToast('已刪除行程');
+        }
+
+        function openBulkModal() {
+            if (IS_PUBLIC_ONLY_MODE) return;
+            document.getElementById('bulkText').value = '';
+            openModal('bulkModal');
+        }
+
+        function processBulkImport() {
+            const rawText = document.getElementById('bulkText').value.trim();
+            if (!rawText) {
+                showToast('請先貼上條列式內容', true);
+                return;
+            }
+
+            let activeCat = document.getElementById('bulkDefaultCategory').value;
+            let activeVis = document.getElementById('bulkDefaultVisibility').value;
+            const currentYear = state.currentDate.getFullYear();
+
+            const lines = rawText.split(/[\n\r]+/).map(l => l.trim()).filter(Boolean);
+            let addedCount = 0;
+
+            lines.forEach((line, idx) => {
+                if (line === '上半年' || line === '下半年') return;
+                if (line.includes('其他') && line.includes('不列出')) {
+                    activeVis = 'internal';
+                    return;
+                }
+                if (line === '法會') { activeCat = 'dharma'; activeVis = 'public'; return; }
+                if (line === '活動') { activeCat = 'activity'; activeVis = 'public'; return; }
+                if (line === '護七') { activeCat = 'retreat'; activeVis = 'public'; return; }
+                if (line === '文教') { activeCat = 'culture'; activeVis = 'public'; return; }
+
+                let text = line.replace(/^[-•*·\s]+/, '').trim();
+                let category = activeCat;
+                let visibility = activeVis;
+
+                if (/\[(內部|私密)\]/.test(text)) { visibility = 'internal'; text = text.replace(/\[(內部|私密)\]/g, ''); }
+                if (/\[(公開|對外)\]/.test(text)) { visibility = 'public'; text = text.replace(/\[(公開|對外)\]/g, ''); }
+                if (/\[法會\]/.test(text)) { category = 'dharma'; text = text.replace(/\[法會\]/g, ''); }
+                else if (/\[活動\]/.test(text)) { category = 'activity'; text = text.replace(/\[活動\]/g, ''); }
+                else if (/\[護七\]/.test(text)) { category = 'retreat'; text = text.replace(/\[護七\]/g, ''); }
+                else if (/\[文教\]/.test(text)) { category = 'culture'; text = text.replace(/\[文教\]/g, ''); }
+
+                const rangeMatch = text.match(/^((?:\d{2,4}\/)?\d{1,2}\/\d{1,2}(?:\([一二三四五六日]\))?(?:[～~\-、](?:\d{2,4}\/)?\d{1,2}\/\d{1,2}(?:\([一二三四五六日]\))?)*)\s*(.+)$/);
+                
+                let dateStr = `${currentYear}-${String(state.currentDate.getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
+                let endDateStr = '';
+                let datesList = [];
+                let displayRange = '';
+                let title = text;
+
+                if (rangeMatch) {
+                    displayRange = rangeMatch[1].trim();
+                    title = rangeMatch[2].trim();
+
+                    const allDateMatches = [...displayRange.matchAll(/(?:(\d{2,4})\/)?(\d{1,2})\/(\d{1,2})/g)];
+                    if (allDateMatches.length > 0) {
+                        let lastYear = allDateMatches[0][1] ? Number(allDateMatches[0][1]) : currentYear;
+                        if (lastYear > 0 && lastYear < 200) lastYear += 1911;
+
+                        const parsedDates = allDateMatches.map(m => {
+                            let y = m[1] ? Number(m[1]) : lastYear;
+                            if (y > 0 && y < 200) y += 1911;
+                            lastYear = y;
+                            const mo = String(Number(m[2])).padStart(2, '0');
+                            const da = String(Number(m[3])).padStart(2, '0');
+                            return `${y}-${mo}-${da}`;
+                        });
+
+                        dateStr = parsedDates[0];
+                        if (parsedDates.length >= 2) {
+                            if (/[～~\-]/.test(displayRange)) {
+                                endDateStr = parsedDates[parsedDates.length - 1];
+                            } else {
+                                datesList = parsedDates;
+                            }
+                        }
+                    }
+                } else {
+                    const simpleMatch = text.match(/(?:(\d{2,4})[\/.\-年])?(\d{1,2})[\/.\-月](\d{1,2})日?/);
+                    if (simpleMatch) {
+                        let y = simpleMatch[1] ? Number(simpleMatch[1]) : currentYear;
+                        if (y > 0 && y < 200) y += 1911;
+                        const m = String(Number(simpleMatch[2])).padStart(2, '0');
+                        const d = String(Number(simpleMatch[3])).padStart(2, '0');
+                        dateStr = `${y}-${m}-${d}`;
+                        displayRange = `${Number(m)}/${Number(d)}`;
+                        title = text.replace(simpleMatch[0], '').trim();
+                    }
+                }
+
+                title = title.replace(/\d{1,2}:\d{2}/g, '').trim();
+
+                if (title) {
+                    state.events.push({
+                        id: `${Date.now()}-${idx}`,
+                        title,
+                        date: dateStr,
+                        endDate: endDateStr || null,
+                        dates: datesList.length > 0 ? datesList : null,
+                        displayRange,
+                        time: '',
+                        category,
+                        emoji: CATEGORIES[category].emoji,
+                        visibility,
+                        notes: ''
+                    });
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                saveToStorage(true);
+                closeModal('bulkModal');
+                renderCategoryFilters();
+                renderCalendar();
+                renderSidebarList();
+                showToast(`成功匯入 ${addedCount} 筆行程！`);
+            } else {
+                showToast('無法辨識有效行程', true);
+            }
+        }
+
+        // 海報產生器邏輯
+        let currentPosterTheme = 'zen';
+        let posterBgImage = '';
+        let selectedPosterEventIds = new Set();
+
+        const POSTER_THEMES = {
+            zen: { wrapper: 'bg-gradient-to-b from-amber-50 via-orange-50/40 to-amber-50 border-amber-200 text-stone-800', headerLine: 'border-amber-300', titleText: 'text-amber-900', subText: 'text-amber-700/80', cardBg: 'bg-white/85 border-amber-200/70', dateText: 'text-amber-800' },
+            jade: { wrapper: 'bg-gradient-to-b from-emerald-50 via-teal-50/40 to-emerald-50 border-emerald-200 text-slate-800', headerLine: 'border-emerald-300', titleText: 'text-emerald-900', subText: 'text-emerald-700/80', cardBg: 'bg-white/85 border-emerald-200/70', dateText: 'text-emerald-800' },
+            ink: { wrapper: 'bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 border-slate-700 text-slate-100', headerLine: 'border-amber-500/40', titleText: 'text-amber-300', subText: 'text-slate-400', cardBg: 'bg-slate-800/80 border-slate-700', dateText: 'text-amber-300/90' }
+        };
+
+        function getPosterScopeEvents() {
+            const scope = document.getElementById('posterScope').value;
+            let events = getFilteredEvents();
+            if (scope === 'current_month') {
+                const year = state.currentDate.getFullYear();
+                const month = String(state.currentDate.getMonth() + 1).padStart(2, '0');
+                const monthPrefix = `${year}-${month}`;
+                events = events.filter(e => {
+                    if (e.date.startsWith(monthPrefix)) return true;
+                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
+                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
+                    return false;
+                });
+            }
+            return events.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function initPosterEventSelection() {
+            const events = getPosterScopeEvents();
+            selectedPosterEventIds = new Set(events.map(e => e.id));
+            renderPosterEventSelector(events);
+            renderPosterPreview();
+        }
+
+        function renderPosterEventSelector(events) {
+            const selector = document.getElementById('posterEventSelector');
+            if (!selector) return;
+            if (events.length === 0) {
+                selector.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">目前範圍無行程</div>`;
+                return;
+            }
+            selector.innerHTML = events.map(ev => {
+                const cat = CATEGORIES[ev.category] || CATEGORIES.dharma;
+                const checked = selectedPosterEventIds.has(ev.id) ? 'checked' : '';
+                return `
+                    <label class="flex items-center gap-2 text-xs py-1 px-1.5 rounded-lg hover:bg-white cursor-pointer">
+                        <input type="checkbox" ${checked} onchange="togglePosterEvent('${ev.id}', this.checked)" class="accent-amber-600 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full ${cat.dot} shrink-0"></span>
+                        <span class="truncate text-slate-700">${ev.title}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function togglePosterEvent(id, isChecked) {
+            if (isChecked) selectedPosterEventIds.add(id);
+            else selectedPosterEventIds.delete(id);
+            renderPosterPreview();
+        }
+
+        function toggleAllPosterEvents(selectAll) {
+            const events = getPosterScopeEvents();
+            if (selectAll) selectedPosterEventIds = new Set(events.map(e => e.id));
+            else selectedPosterEventIds.clear();
+            renderPosterEventSelector(events);
+            renderPosterPreview();
+        }
+
+        function handlePosterBgUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) { posterBgImage = evt.target.result; renderPosterPreview(); };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPosterBg() {
+            posterBgImage = '';
+            document.getElementById('posterBgInput').value = '';
+            renderPosterPreview();
+        }
+
+        function openPosterModal() {
+            document.getElementById('posterTitleInput').value = state.style.title || '重要行事曆';
+            document.getElementById('posterFooterInput').value = `${state.style.title} · 歡迎轉發分享`;
+            initPosterEventSelection();
+            openModal('posterModal');
+        }
+
+        function setPosterTheme(theme) {
+            currentPosterTheme = theme;
+            renderPosterPreview();
+        }
+
+        function renderPosterPreview() {
+            const container = document.getElementById('posterCanvas');
+            const title = document.getElementById('posterTitleInput').value.trim() || '重要行事曆';
+            const customSub = document.getElementById('posterSubtitleInput').value.trim();
+            const footerText = document.getElementById('posterFooterInput').value.trim() || `${state.style.title} · 歡迎轉發分享`;
+            const fontStyle = document.getElementById('posterFont').value === 'serif' ? 'font-serif' : 'font-sans';
+            const showEmoji = document.getElementById('posterShowEmoji').checked;
+            const theme = POSTER_THEMES[currentPosterTheme];
+
+            const events = getPosterScopeEvents().filter(e => selectedPosterEventIds.has(e.id));
+
+            container.className = `relative overflow-hidden w-full max-w-[460px] rounded-3xl p-6 shadow-xl border transition-all duration-300 bg-cover bg-center ${fontStyle} ${theme.wrapper}`;
+            container.style.backgroundImage = posterBgImage ? `url('${posterBgImage}')` : '';
+
+            const groupedHtml = Object.values(CATEGORIES).map(cat => {
+                const catEvents = events.filter(e => e.category === cat.id);
+                if (catEvents.length === 0) return '';
+                const itemsHtml = catEvents.map(ev => `
+                    <div class="flex items-start gap-2.5 py-2 border-b last:border-b-0 border-current/10">
+                        <span class="text-xs font-bold whitespace-nowrap shrink-0 mt-0.5 ${theme.dateText}">${ev.displayRange || ev.date.slice(5).replace('-', '/')}</span>
+                        <span class="text-sm font-medium leading-snug">${ev.title}</span>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="rounded-2xl border p-3.5 backdrop-blur-sm ${theme.cardBg}">
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            ${showEmoji ? `<span class="text-base">${cat.emoji}</span>` : `<span class="w-2 h-2 rounded-full ${cat.dot}"></span>`}
+                            <h4 class="text-sm font-bold tracking-wide">${cat.label}</h4>
+                        </div>
+                        <div>${itemsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const iconHtml = state.style.imageUrl
+                ? `<img src="${state.style.imageUrl}" class="w-12 h-12 rounded-2xl object-cover shadow-md border-2 border-white/80 mx-auto mb-2">`
+                : `<div class="text-3xl mb-1">${state.style.emoji}</div>`;
+
+            const overlayClass = posterBgImage ? (currentPosterTheme === 'ink' ? 'bg-slate-900/60' : 'bg-white/55') : '';
+
+            container.innerHTML = `
+                <div class="relative z-10 ${posterBgImage ? 'p-4 rounded-2xl ' + overlayClass : ''}">
+                    <div class="text-center pb-4 mb-4 border-b ${theme.headerLine}">
+                        ${iconHtml}
+                        <h2 class="text-2xl font-bold tracking-wider ${theme.titleText}">${title}</h2>
+                        <p class="text-xs mt-1 ${theme.subText}">${customSub || (state.viewMode === 'public' ? '對外公開活動總覽' : '內部完整行程總覽')}</p>
+                    </div>
+                    <div class="space-y-3">
+                        ${groupedHtml || `<div class="text-center py-8 text-sm opacity-60">請在左側勾選要放上來的行程</div>`}
+                    </div>
+                    <div class="mt-5 pt-3 border-t ${theme.headerLine} text-center text-[11px] ${theme.subText}">
+                        ${footerText}
+                    </div>
+                </div>
+            `;
+        }
+
+        function downloadPosterImage() {
+            const poster = document.getElementById('posterCanvas');
+            showToast('正在產生海報圖片...');
+            html2canvas(poster, { scale: 2, backgroundColor: null, useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `${document.getElementById('posterTitleInput').value || '行事曆'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('海報已下載，可直接轉發至群組！');
+            }).catch(() => {
+                showToast('圖片產生失敗，您也可以直接截圖分享', true);
+            });
+        }
+
+        function openStyleModal() {
+            if (IS_PUBLIC_ONLY_MODE) return;
+            document.getElementById('styleTitleInput').value = state.style.title;
+            document.getElementById('styleEmojiInput').value = state.style.emoji;
+            openModal('styleModal');
+        }
+        function pickEmoji(emoji) { document.getElementById('styleEmojiInput').value = emoji; }
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) { state.style.imageUrl = evt.target.result; applyStyleToUI(); };
+            reader.readAsDataURL(file);
+        }
+        function clearCustomImage() {
+            state.style.imageUrl = '';
+            document.getElementById('styleImageInput').value = '';
+            applyStyleToUI();
+        }
+        function saveStyleSettings() {
+            state.style.title = document.getElementById('styleTitleInput').value.trim() || '我的專屬行事曆';
+            state.style.emoji = document.getElementById('styleEmojiInput').value.trim() || '🪷';
+            saveToStorage(true);
+            applyStyleToUI();
+            closeModal('styleModal');
+            showToast('風格設定已套用');
+        }
+        function applyStyleToUI() {
+            document.getElementById('calendarTitle').textContent = state.style.title;
+            const emojiEl = document.getElementById('brandIconEmoji');
+            const imgEl = document.getElementById('brandIconImg');
+            if (state.style.imageUrl) {
+                imgEl.src = state.style.imageUrl;
+                imgEl.classList.remove('hidden');
+                emojiEl.classList.add('hidden');
+            } else {
+                emojiEl.textContent = state.style.emoji;
+                emojiEl.classList.remove('hidden');
+                imgEl.classList.add('hidden');
+            }
+        }
+
+        let toastTimer;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 2500);
+        }
+    </script>
+</body>
+</html>
