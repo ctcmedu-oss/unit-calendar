@@ -6,8 +6,8 @@
     <title>專屬風格行事曆</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Google Fonts: Noto Serif TC (典雅宋體), Noto Sans TC 與 Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
     <!-- 引入 Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- 引入 html2canvas 支援海報一鍵下載圖片 -->
@@ -18,6 +18,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                        serif: ['Noto Serif TC', 'serif'],
                     }
                 }
             }
@@ -26,23 +27,23 @@
     <style>
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-thumb { background: #d6cfc2; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b8ae9c; }
         .glass-header {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
+            background: rgba(252, 250, 246, 0.88);
+            backdrop-filter: blur(14px);
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-[#F8F5F0] text-[#2C2A29] antialiased min-h-screen flex flex-col">
 
     <!-- 頂部導覽列 -->
-    <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80 px-4 sm:px-6 py-3 shadow-sm">
+    <header class="glass-header sticky top-0 z-30 border-b border-[#E5DEC9] px-4 sm:px-6 py-3.5 shadow-[0_2px_12px_rgba(44,42,41,0.03)]">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
             <!-- 左側：個人風格標題與頭像 -->
             <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                <div class="flex items-center gap-3">
-                    <button id="brandIconBtn" onclick="openStyleModal()" class="relative group w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-md overflow-hidden border-2 border-white transition transform hover:scale-105" title="點擊更換專屬圖案">
+                <div class="flex items-center gap-3.5">
+                    <button id="brandIconBtn" onclick="openStyleModal()" class="relative group w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2B463C] to-[#1E332B] flex items-center justify-center text-[#E8D5B5] shadow-md overflow-hidden border border-[#C8B288]/50 transition transform hover:scale-105" title="點擊更換專屬圖案">
                         <span id="brandIconEmoji" class="text-2xl">🪷</span>
                         <img id="brandIconImg" src="" alt="Brand Icon" class="hidden w-full h-full object-cover">
                         <div class="admin-only absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
@@ -50,18 +51,18 @@
                         </div>
                     </button>
                     <div>
-                        <h1 id="calendarTitle" class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight cursor-pointer hover:text-indigo-600 transition" onclick="openStyleModal()">我的專屬行事曆</h1>
-                        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <h1 id="calendarTitle" class="font-serif text-lg sm:text-xl font-bold text-[#1F332B] tracking-wide cursor-pointer hover:text-[#8C6D46] transition" onclick="openStyleModal()">我的專屬行事曆</h1>
+                        <p class="text-xs text-[#78716C] flex items-center gap-1.5 mt-0.5">
                             <span>清晰整理每一天的精彩行程</span>
-                            <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機模式
+                            <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-[#EFEBE3] text-[#78716C]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#A8A29E]"></span>本機模式
                             </span>
                         </p>
                     </div>
                 </div>
 
                 <!-- 手機版快速新增按鈕（僅管理模式顯示） -->
-                <button onclick="openEventModal()" class="admin-only sm:hidden p-2.5 bg-indigo-600 text-white rounded-xl shadow-sm active:scale-95">
+                <button onclick="openEventModal()" class="admin-only sm:hidden p-2.5 bg-[#2B463C] text-[#F8F5F0] rounded-xl shadow-sm active:scale-95">
                     <i data-lucide="plus" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -69,45 +70,45 @@
             <!-- 右側：操作按鈕與公開/內部切換 -->
             <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
                 <!-- 檢視權限切換器（僅管理模式顯示） -->
-                <div class="admin-only bg-slate-200/70 p-1 rounded-xl flex items-center text-xs sm:text-sm font-medium">
-                    <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-slate-800 shadow-sm">
-                        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-500"></i>
+                <div class="admin-only bg-[#EFEBE3] p-1 rounded-xl flex items-center text-xs sm:text-sm font-medium border border-[#E5DEC9]">
+                    <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2C2A29] shadow-sm">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-[#A67C52]"></i>
                         <span>內部完整檢視</span>
                     </button>
-                    <button id="viewModePublic" onclick="setViewMode('public')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700">
-                        <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    <button id="viewModePublic" onclick="setViewMode('public')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-[#3B6E5C]"></i>
                         <span>對外公開預覽</span>
                     </button>
                 </div>
 
                 <!-- 一鍵複製文字公告（給 LINE 群組用） -->
-                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月/篩選後的行程文字，直接貼到 LINE 群組">
-                    <i data-lucide="copy" class="w-4 h-4 text-emerald-600"></i>
+                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-[#F2F6F4] border border-[#C9DBD2] text-[#2B5446] hover:bg-[#E6EFEA] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月/篩選後的行程文字，直接貼到 LINE 群組">
+                    <i data-lucide="copy" class="w-4 h-4 text-[#3B6E5C]"></i>
                     <span class="hidden md:inline">複製公告</span>
                 </button>
 
                 <!-- 雲端同步按鈕（僅管理模式顯示） -->
-                <button onclick="openCloudModal()" class="admin-only px-3 py-2 bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i>
+                <button onclick="openCloudModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="cloud" class="w-4 h-4 text-[#6B7E8A]"></i>
                     <span class="hidden md:inline">雲端同步</span>
                 </button>
 
-                <button onclick="openStyleModal()" class="admin-only px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="palette" class="w-4 h-4 text-purple-500"></i>
+                <button onclick="openStyleModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="palette" class="w-4 h-4 text-[#8C6D46]"></i>
                     <span class="hidden md:inline">風格與圖案</span>
                 </button>
 
-                <button onclick="openPosterModal()" class="px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="image" class="w-4 h-4 text-amber-600"></i>
+                <button onclick="openPosterModal()" class="px-3 py-2 bg-[#F9F3E8] border border-[#E4D1B1] text-[#7A5931] hover:bg-[#F2E7D3] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="image" class="w-4 h-4 text-[#9A7240]"></i>
                     <span>製作轉發海報</span>
                 </button>
 
-                <button onclick="openBulkModal()" class="admin-only px-3 py-2 bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="list-plus" class="w-4 h-4"></i>
+                <button onclick="openBulkModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#2B463C] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="list-plus" class="w-4 h-4 text-[#2B463C]"></i>
                     <span>條列式匯入</span>
                 </button>
 
-                <button onclick="openEventModal()" class="admin-only hidden sm:flex px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition items-center gap-1.5 shadow-md shadow-indigo-200 active:scale-95">
+                <button onclick="openEventModal()" class="admin-only hidden sm:flex px-4 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-[#F8F5F0] rounded-xl text-sm font-medium transition items-center gap-1.5 shadow-md active:scale-95">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>新增行程</span>
                 </button>
@@ -542,10 +543,10 @@
         const IS_PUBLIC_ONLY_MODE = URL_PARAMS.get('mode') === 'public';
 
         const CATEGORIES = {
-            dharma:   { id: 'dharma',   label: '法會', emoji: '🙏', bg: 'bg-amber-100',   text: 'text-amber-800',   border: 'border-amber-200',   dot: 'bg-amber-500' },
-            activity: { id: 'activity', label: '活動', emoji: '🎉', bg: 'bg-rose-100',    text: 'text-rose-800',    border: 'border-rose-200',    dot: 'bg-rose-500' },
-            retreat:  { id: 'retreat',  label: '護七', emoji: '🪷', bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-500' },
-            culture:  { id: 'culture',  label: '文教', emoji: '📚', bg: 'bg-indigo-100',  text: 'text-indigo-800',  border: 'border-indigo-200',  dot: 'bg-indigo-500' }
+            dharma:   { id: 'dharma',   label: '法會', emoji: '🙏', bg: 'bg-[#FBF3E4]', text: 'text-[#8C5E2A]', border: 'border-[#E8D2A6]', dot: 'bg-[#C28E4E]' },
+            activity: { id: 'activity', label: '活動', emoji: '🎉', bg: 'bg-[#F9EDED]', text: 'text-[#8F3F44]', border: 'border-[#E8C8CA]', dot: 'bg-[#B85C62]' },
+            retreat:  { id: 'retreat',  label: '護七', emoji: '🪷', bg: 'bg-[#EDF5F1]', text: 'text-[#2B5B4A]', border: 'border-[#C1DACF]', dot: 'bg-[#3D7A64]' },
+            culture:  { id: 'culture',  label: '文教', emoji: '📚', bg: 'bg-[#EEF1F5]', text: 'text-[#364968]', border: 'border-[#C8D3E3]', dot: 'bg-[#4E6991]' }
         };
 
         let state = {
@@ -728,7 +729,8 @@
                     events: state.events,
                     style: {
                         title: state.style.title,
-                        emoji: state.style.emoji
+                        emoji: state.style.emoji,
+                        imageUrl: state.style.imageUrl || ''
                     }
                 });
                 await fetch(state.cloudUrl, {
@@ -801,12 +803,12 @@
             const banner = document.getElementById('publicBanner');
 
             if (mode === 'internal') {
-                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-slate-800 shadow-sm';
-                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700';
+                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2C2A29] shadow-sm';
+                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]';
                 banner.classList.add('hidden');
             } else {
-                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-emerald-700 shadow-sm';
-                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700';
+                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2B5446] shadow-sm';
+                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]';
                 banner.classList.remove('hidden');
             }
 
@@ -1551,10 +1553,10 @@
         function selectGalleryAsLogo(idx) {
             if (!state.gallery[idx]) return;
             state.style.imageUrl = state.gallery[idx];
-            saveToStorage(false);
+            saveToStorage(true);
             applyStyleToUI();
             renderStyleGallery();
-            showToast('已套用並儲存為左上角 Logo');
+            showToast('已套用並同步至雲端');
         }
 
         function removeFromGallery(idx) {
@@ -1574,16 +1576,16 @@
             if (!file) return;
             compressImage(file, 256, 0.85, (compressedDataUrl) => {
                 state.style.imageUrl = compressedDataUrl;
-                saveToStorage(false);
+                saveToStorage(true);
                 applyStyleToUI();
-                showToast('Logo 已更新並儲存！');
+                showToast('Logo 已更新並同步至雲端！');
             });
         }
 
         function clearCustomImage() {
             state.style.imageUrl = '';
             document.getElementById('styleImageInput').value = '';
-            saveToStorage(false);
+            saveToStorage(true);
             applyStyleToUI();
             showToast('已移除自訂 Logo');
         }
