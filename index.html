@@ -426,186 +426,14 @@
                             <i data-lucide="images" class="w-3.5 h-3.5 text-purple-500"></i>
                             <span>我的專屬圖庫（可存多張）</span>
                         </label>
-                        <label class="cursor-pointer px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-[11px] font-bold transition">
-                            + 上傳至圖庫
-                            <input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden">
-                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="clearAllGallery()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-[11px] font-medium transition">清空圖庫</button>
+                            <label class="cursor-pointer px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-[11px] font-bold transition">
+                                + 上傳至圖庫
+                                <input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden">
+                            </label>
+                        </div>
                     </div>
-                    <div id="styleGalleryGrid" class="grid grid-cols-4 gap-2 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-2xl border border-slate-200/70">
-                        <div class="col-span-4 text-center py-4 text-[11px] text-slate-400">尚未上傳圖庫圖片</div>
-                    </div>
-                    <p class="text-[10px] text-slate-400 mt-1">點擊圖片即可設為左上角 Logo，海報背景也能直接套用。</p>
-                </div>
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('styleModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                    <button type="button" onclick="saveStyleSettings()" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-medium shadow-md shadow-purple-200 transition">套用設定</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal 4: 群組轉發海報產生器 -->
-    <div id="posterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'posterModal')">
-        <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[92vh] shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/60 shrink-0">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="image" class="w-5 h-5 text-amber-600"></i>
-                    <h3 class="text-lg font-bold text-slate-800">製作群組轉發海報</h3>
-                </div>
-                <button onclick="closeModal('posterModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="flex-1 overflow-y-auto p-6 flex flex-col lg:flex-row gap-6 bg-slate-100/70">
-                <div class="w-full lg:w-64 shrink-0 space-y-4">
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報主標題</label>
-                            <input type="text" id="posterTitleInput" value="一一六年度重要行事曆" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報副標題</label>
-                            <input type="text" id="posterSubtitleInput" value="" placeholder="留白則自動顯示公開/內部" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">頁尾文字</label>
-                            <input type="text" id="posterFooterInput" value="" placeholder="例如：歡迎轉發分享" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示範圍</label>
-                            <select id="posterScope" onchange="initPosterEventSelection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-                                <option value="all_visible">所有已篩選行程（適合全年/半年）</option>
-                                <option value="current_month">僅目前檢視月份</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold text-slate-600">挑選要放上的行程</label>
-                                <div class="flex items-center gap-2 text-[11px]">
-                                    <button type="button" onclick="toggleAllPosterEvents(true)" class="text-amber-700 hover:underline font-medium">全選</button>
-                                    <button type="button" onclick="toggleAllPosterEvents(false)" class="text-slate-400 hover:underline">全不選</button>
-                                </div>
-                            </div>
-                            <div id="posterEventSelector" class="max-h-40 overflow-y-auto space-y-1 pr-1 border border-slate-100 rounded-xl p-2 bg-slate-50/60"></div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">字體風格與圖案</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <select id="posterFont" onchange="renderPosterPreview()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
-                                    <option value="sans">現代黑體</option>
-                                    <option value="serif">典雅明體</option>
-                                </select>
-                                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
-                                    <input type="checkbox" id="posterShowEmoji" checked onchange="renderPosterPreview()" class="accent-amber-600">
-                                    <span>顯示分類圖示</span>
-                                </label>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">自訂背景圖片 (選填)</label>
-                            <div class="flex items-center gap-1.5">
-                                <input type="file" id="posterBgInput" accept="image/*" onchange="handlePosterBgUpload(event)" class="block w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer">
-                                <button type="button" onclick="clearPosterBg()" class="px-2 py-1 text-[11px] text-rose-600 hover:bg-rose-50 rounded-lg shrink-0">移除</button>
-                            </div>
-                            <!-- 從圖庫快速套用海報背景 -->
-                            <div id="posterGalleryPicker" class="mt-2 flex gap-1.5 overflow-x-auto pb-1"></div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報配色風格</label>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button type="button" onclick="setPosterTheme('zen')" class="py-2 rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-orange-100 text-amber-900 text-xs font-bold hover:brightness-95 transition">禪意金</button>
-                                <button type="button" onclick="setPosterTheme('jade')" class="py-2 rounded-xl border border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-900 text-xs font-bold hover:brightness-95 transition">清涼綠</button>
-                                <button type="button" onclick="setPosterTheme('ink')" class="py-2 rounded-xl border border-slate-600 bg-gradient-to-br from-slate-800 to-slate-900 text-amber-200 text-xs font-bold hover:brightness-110 transition">水墨雅</button>
-                            </div>
-                        </div>
-                        <button type="button" onclick="downloadPosterImage()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-md shadow-amber-200 transition flex items-center justify-center gap-1.5">
-                            <i data-lucide="download" class="w-4 h-4"></i>
-                            <span>下載成圖片 (PNG)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex-1 flex justify-center items-start">
-                    <div id="posterCanvas" class="relative overflow-hidden w-full max-w-[460px] rounded-3xl p-6 shadow-xl border transition-all duration-300 bg-cover bg-center"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // ====== 【已為您自動填入您的 Google Apps Script /exec 網址】 ======
-        const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzKz0F8KBIgATeRlCK0RZkbnaEbUDxgDRzpYr34OSE7SvM47pEAUTFkX29oq-EaBkM/exec';
-        // =========================================================================
-
-        const urlParams = new URLSearchParams(window.location.search);
-        // 若網址後方加上 ?mode=public，會自動切換為「對外純檢視模式（隱藏編輯按鈕、防誤刪）」
-        const IS_PUBLIC_ONLY_MODE = urlParams.get('mode') === 'public';
-
-        const CATEGORIES = {
-            dharma:   { id: 'dharma',   label: '法會', emoji: '🙏', bg: 'bg-amber-100',   text: 'text-amber-800',   border: 'border-amber-200',   dot: 'bg-amber-500' },
-            activity: { id: 'activity', label: '活動', emoji: '🎉', bg: 'bg-rose-100',    text: 'text-rose-800',    border: 'border-rose-200',    dot: 'bg-rose-500' },
-            retreat:  { id: 'retreat',  label: '護七', emoji: '🪷', bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-500' },
-            culture:  { id: 'culture',  label: '文教', emoji: '📚', bg: 'bg-indigo-100',  text: 'text-indigo-800',  border: 'border-indigo-200',  dot: 'bg-indigo-500' }
-        };
-
-        let state = {
-            currentDate: new Date(2026, 11, 18),
-            viewMode: IS_PUBLIC_ONLY_MODE ? 'public' : 'internal',
-            activeCategory: 'all',
-            events: [],
-            cloudUrl: DEFAULT_CLOUD_URL,
-            gallery: [], // 存放專屬圖庫圖片 (Base64)
-            style: {
-                title: '我的專屬行事曆',
-                emoji: '🪷',
-                imageUrl: ''
-            }
-        };
-
-        window.onload = function() {
-            loadFromStorage();
-            if (IS_PUBLIC_ONLY_MODE) {
-                state.viewMode = 'public';
-                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
-                document.getElementById('publicBanner').classList.remove('hidden');
-            }
-            applyStyleToUI();
-            updateCloudStatusBadge();
-            renderCategoryFilters();
-            renderCalendar();
-            renderSidebarList();
-            lucide.createIcons();
-
-            if (state.cloudUrl) {
-                syncFromCloud(false);
-            }
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    ['cloudModal', 'eventModal', 'bulkModal', 'styleModal', 'posterModal'].forEach(id => closeModal(id));
-                }
-            });
-        };
-
-        function loadFromStorage() {
-            try {
-                const saved = localStorage.getItem('personal_calendar_data_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed.events)) state.events = parsed.events;
-                    if (Array.isArray(parsed.gallery)) state.gallery = parsed.gallery;
-                    if (parsed.style) state.style = { ...state.style, ...parsed.style };
-                    if (parsed.cloudUrl) state.cloudUrl = parsed.cloudUrl;
-                }
-                if (DEFAULT_CLOUD_URL && !state.cloudUrl) {
-                    state.cloudUrl = DEFAULT_CLOUD_URL;
-                }
-            } catch (e) {
-                console.error('讀取儲存資料失敗:', e);
-            }
-        }
-
         function saveToStorage(triggerCloudSync = true) {
             try {
                 localStorage.setItem('personal_calendar_data_v1', JSON.stringify({
@@ -619,379 +447,7 @@
                 }
             } catch (e) {
                 console.error('儲存資料失敗:', e);
-            }
-        }
-
-        // ====== 篩選與雲端同步輔助函式（已完整補齊） ======
-        function getFilteredEvents() {
-            return state.events.filter(ev => {
-                if (state.viewMode === 'public' && ev.visibility === 'internal') return false;
-                if (state.activeCategory !== 'all' && ev.category !== state.activeCategory) return false;
-                return true;
-            });
-        }
-
-        function saveCloudUrl() {
-            const url = document.getElementById('cloudUrlInput').value.trim();
-            if (url && !url.startsWith('https://script.google.com/')) {
-                showToast('請輸入正確的 Google Apps Script 網址 (/exec)', true);
-                return;
-            }
-            state.cloudUrl = url;
-            saveToStorage(false);
-            updateCloudStatusBadge();
-            closeModal('cloudModal');
-            if (url) {
-                showToast('雲端網址已儲存，正在同步...');
-                syncFromCloud(true);
-            } else {
-                showToast('已切換回本機模式');
-            }
-        }
-
-        function clearCloudUrl() {
-            state.cloudUrl = '';
-            document.getElementById('cloudUrlInput').value = '';
-            saveToStorage(false);
-            updateCloudStatusBadge();
-            showToast('已解除雲端連結');
-        }
-
-        function updateCloudStatusBadge(syncing = false) {
-            const badge = document.getElementById('cloudStatusDot');
-            if (!badge) return;
-            if (syncing) {
-                badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>同步中...`;
-            } else if (state.cloudUrl) {
-                badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>雲端已連線`;
-            } else {
-                badge.className = 'inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>本機模式`;
-            }
-        }
-
-        async function syncFromCloud(showSuccessToast = true) {
-            if (!state.cloudUrl) {
-                if (showSuccessToast) showToast('請先填寫 /exec 雲端網址', true);
-                return;
-            }
-            updateCloudStatusBadge(true);
-            try {
-                const res = await fetch(state.cloudUrl, { method: 'GET' });
-                const data = await res.json();
-                if (data && Array.isArray(data.events)) {
-                    state.events = data.events;
-                    if (data.style) {
-                        state.style = { ...state.style, ...data.style };
-                        applyStyleToUI();
-                    }
-                    saveToStorage(false);
-                    renderCategoryFilters();
-                    renderCalendar();
-                    renderSidebarList();
-                    if (showSuccessToast) showToast('已從雲端同步最新行程！');
-                } else {
-                    if (showSuccessToast) showToast('雲端尚無資料或格式不符', true);
-                }
-            } catch (err) {
-                console.error('雲端讀取失敗:', err);
-                if (showSuccessToast) showToast('雲端讀取失敗，請確認 /exec 網址權限', true);
-            } finally {
-                updateCloudStatusBadge(false);
-            }
-        }
-
-        async function syncToCloud(showSuccessToast = true) {
-            if (!state.cloudUrl) {
-                if (showSuccessToast) showToast('請先填寫 /exec 雲端網址', true);
-                return;
-            }
-            updateCloudStatusBadge(true);
-            try {
-                const payload = JSON.stringify({
-                    events: state.events,
-                    style: {
-                        title: state.style.title,
-                        emoji: state.style.emoji
-                    }
-                });
-                await fetch(state.cloudUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: payload
-                });
-                if (showSuccessToast) showToast('已成功上傳至雲端！');
-            } catch (err) {
-                console.error('雲端上傳失敗:', err);
-                if (showSuccessToast) showToast('雲端上傳失敗，請檢查網路或網址', true);
-            } finally {
-                updateCloudStatusBadge(false);
-            }
-        }
-        // ===================================================
-
-        // ====== 一鍵複製 LINE 公告文字 ======
-        function copyLineAnnouncement() {
-            const year = state.currentDate.getFullYear();
-            const month = state.currentDate.getMonth() + 1;
-            const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
-            const monthEvents = getFilteredEvents()
-                .filter(e => {
-                    if (e.date.startsWith(monthPrefix)) return true;
-                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
-                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
-                    return false;
-                })
-                .sort((a, b) => a.date.localeCompare(b.date));
-
-            if (monthEvents.length === 0) {
-                showToast('本月沒有可複製的行程', true);
-                return;
-            }
-
-            let text = `【${state.style.title}｜${year}年${month}月行程公告】\n\n`;
-            Object.values(CATEGORIES).forEach(cat => {
-                const catEvents = monthEvents.filter(e => e.category === cat.id);
-                if (catEvents.length === 0) return;
-                text += `${cat.emoji} ${cat.label}\n`;
-                catEvents.forEach(ev => {
-                    const d = ev.displayRange || ev.date.slice(5).replace('-', '/');
-                    text += `• ${d}　${ev.title}\n`;
-                });
-                text += `\n`;
-            });
-            text += `※ 歡迎轉發分享`;
-
-            navigator.clipboard.writeText(text).then(() => {
-                showToast('已複製本月公告！可直接貼到 LINE 群組');
-            }).catch(() => {
-                showToast('複製失敗，請手動選取複製', true);
-            });
-        }
-
-        // ====== 雲端同步視窗 ======
-        function openCloudModal() {
-            if (IS_PUBLIC_ONLY_MODE) return;
-            document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
-            const baseUrl = window.location.origin + window.location.pathname;
-            const pubEl = document.getElementById('publicShareUrlText');
-            const admEl = document.getElementById('adminShareUrlText');
-            if (pubEl) pubEl.textContent = `${baseUrl}?mode=public`;
-            if (admEl) admEl.textContent = baseUrl;
-            openModal('cloudModal');
-        }
-
-        function copyShareUrl(type) {
-            const baseUrl = window.location.origin + window.location.pathname;
-            const targetUrl = type === 'public' ? `${baseUrl}?mode=public` : baseUrl;
-            navigator.clipboard.writeText(targetUrl).then(() => {
-                showToast(type === 'public' ? '已複製前台公開網址！' : '已複製後台管理網址！');
-            }).catch(() => {
-                showToast('複製失敗，請手動選取', true);
-            });
-        }
-
-        function setViewMode(mode) {
-            if (IS_PUBLIC_ONLY_MODE) return;
-            state.viewMode = mode;
-            const internalBtn = document.getElementById('viewModeInternal');
-            const publicBtn = document.getElementById('viewModePublic');
-            const banner = document.getElementById('publicBanner');
-
-            if (mode === 'internal') {
-                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-slate-800 shadow-sm';
-                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700';
-                banner.classList.add('hidden');
-            } else {
-                publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-emerald-700 shadow-sm';
-                internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-slate-500 hover:text-slate-700';
-                banner.classList.remove('hidden');
-            }
-
-            renderCategoryFilters();
-            renderCalendar();
-            renderSidebarList();
-        }
-
-        function setCategoryFilter(catId) {
-            state.activeCategory = catId;
-            renderCategoryFilters();
-            renderCalendar();
-            renderSidebarList();
-        }
-
-        function renderCategoryFilters() {
-            const container = document.getElementById('categoryFilters');
-            if (!container) return;
-
-            const showAllBtn = document.getElementById('btnShowAll');
-            if (showAllBtn) {
-                showAllBtn.className = state.activeCategory === 'all'
-                    ? 'text-[11px] font-bold text-indigo-600'
-                    : 'text-[11px] font-medium text-slate-400 hover:text-indigo-600 transition';
-            }
-
-            container.innerHTML = Object.values(CATEGORIES).map(cat => {
-                const isActive = state.activeCategory === cat.id;
-                const activeClass = isActive
-                    ? `${cat.bg} ${cat.text} ${cat.border} ring-1 ring-current/20`
-                    : 'bg-slate-50/70 text-slate-600 border-slate-100 hover:bg-slate-100';
-                return `
-                    <button onclick="setCategoryFilter('${cat.id}')"
-                        class="px-2 py-1.5 rounded-xl border text-xs font-medium transition flex items-center gap-1.5 ${activeClass}">
-                        <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
-                        <span class="truncate">${cat.label}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderCalendar() {
-            const year = state.currentDate.getFullYear();
-            const month = state.currentDate.getMonth();
-            document.getElementById('currentMonthYear').textContent = `${year}年 ${month + 1}月`;
-
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const grid = document.getElementById('calendarGrid');
-            grid.innerHTML = '';
-
-            const today = new Date();
-            const filteredEvents = getFilteredEvents();
-
-            const cells = [];
-            for (let i = 0; i < firstDay; i++) cells.push(null);
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                cells.push({ day, dateStr });
-            }
-            while (cells.length % 7 !== 0) cells.push(null);
-
-            for (let w = 0; w < cells.length; w += 7) {
-                const weekCells = cells.slice(w, w + 7);
-                const validDays = weekCells.filter(Boolean);
-                const weekStart = validDays[0].dateStr;
-                const weekEnd = validDays[validDays.length - 1].dateStr;
-
-                const segments = [];
-                filteredEvents.forEach(ev => {
-                    if (ev.dates && Array.isArray(ev.dates) && ev.dates.length > 0) {
-                        const inWeek = weekCells
-                            .map((c, idx) => (c && ev.dates.includes(c.dateStr)) ? idx : -1)
-                            .filter(idx => idx !== -1);
-                        let i = 0;
-                        while (i < inWeek.length) {
-                            let startIdx = inWeek[i];
-                            let endIdx = startIdx;
-                            while (i + 1 < inWeek.length && inWeek[i + 1] === endIdx + 1) {
-                                i++;
-                                endIdx = inWeek[i];
-                            }
-                            segments.push({
-                                ev,
-                                startCol: startIdx,
-                                endCol: endIdx,
-                                isActualStart: weekCells[startIdx].dateStr === ev.date,
-                                isActualEnd: weekCells[endIdx].dateStr === ev.dates[ev.dates.length - 1]
-                            });
-                            i++;
-                        }
-                    } else {
-                        const evStart = ev.date;
-                        const evEnd = ev.endDate || ev.date;
-                        if (evEnd < weekStart || evStart > weekEnd) return;
-
-                        let startCol = -1;
-                        let endCol = -1;
-                        for (let c = 0; c < 7; c++) {
-                            if (!weekCells[c]) continue;
-                            if (weekCells[c].dateStr >= evStart && weekCells[c].dateStr <= evEnd) {
-                                if (startCol === -1) startCol = c;
-                                endCol = c;
-                            }
-                        }
-                        if (startCol !== -1) {
-                            segments.push({
-                                ev,
-                                startCol,
-                                endCol,
-                                isActualStart: weekCells[startCol].dateStr === evStart,
-                                isActualEnd: weekCells[endCol].dateStr === evEnd
-                            });
-                        }
-                    }
-                });
-
-                segments.sort((a, b) => {
-                    if (a.startCol !== b.startCol) return a.startCol - b.startCol;
-                    return (b.endCol - b.startCol) - (a.endCol - a.startCol);
-                });
-
-                const tracks = [];
-                segments.forEach(seg => {
-                    let assigned = -1;
-                    for (let t = 0; t < tracks.length; t++) {
-                        if (tracks[t] < seg.startCol) {
-                            assigned = t;
-                            tracks[t] = seg.endCol;
-                            break;
-                        }
-                    }
-                    if (assigned === -1) {
-                        assigned = tracks.length;
-                        tracks.push(seg.endCol);
-                    }
-                    seg.track = assigned;
-                });
-
-                const bgCellsHtml = weekCells.map(cell => {
-                    if (!cell) return `<div class="bg-slate-50/40 rounded-xl border border-transparent"></div>`;
-                    const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
-                    const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="openEventModal(null, '${cell.dateStr}')"`;
-                    const cursorClass = IS_PUBLIC_ONLY_MODE ? '' : 'cursor-pointer hover:border-slate-300';
-                    return `
-                        <div ${clickAttr}
-                            class="rounded-xl border p-1.5 sm:p-2 transition ${cursorClass} ${isToday ? 'bg-indigo-50/40 border-indigo-300 ring-1 ring-indigo-200' : 'bg-white border-slate-100'}">
-                            <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-600'}">${cell.day}</span>
-                        </div>
-                    `;
-                }).join('');
-
-                const eventsOverlayHtml = segments.map(seg => {
-                    const { ev, startCol, endCol, track, isActualStart, isActualEnd } = seg;
-                    const cat = CATEGORIES[ev.category] || CATEGORIES.dharma;
-                    const span = endCol - startCol + 1;
-                    const roundLeft = isActualStart ? 'rounded-l-lg' : 'rounded-l-none border-l-0';
-                    const roundRight = isActualEnd ? 'rounded-r-lg' : 'rounded-r-none border-r-0';
-                    const internalBadge = ev.visibility === 'internal'
-                        ? `<span class="ml-auto text-[9px] px-1 rounded bg-white/70 border border-current/20 shrink-0">內</span>`
-                        : '';
-                    const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="event.stopPropagation(); openEventModal('${ev.id}')"`;
-                    return `
-                        <button ${clickAttr}
-                            style="grid-column: ${startCol + 1} / span ${span}; grid-row: ${track + 1};"
-                            class="pointer-events-auto text-left px-2 py-0.5 text-[11px] font-medium truncate border ${cat.bg} ${cat.text} ${cat.border} ${roundLeft} ${roundRight} hover:brightness-95 transition flex items-center gap-1 h-6 shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
-                            title="${ev.title}${ev.displayRange ? ' (' + ev.displayRange + ')' : ''}">
-                            <span class="truncate">${ev.title}</span>
-                            ${internalBadge}
-                        </button>
-                    `;
-                }).join('');
-
-                const minRowHeight = Math.max(106, 36 + tracks.length * 28);
-
-                grid.innerHTML += `
-                    <div class="relative" style="min-height: ${minRowHeight}px;">
-                        <div class="grid grid-cols-7 gap-1 sm:gap-1.5 h-full min-h-[inherit]">
-                            ${bgCellsHtml}
-                        </div>
-                        <div class="pointer-events-none absolute inset-x-0 top-8 sm:top-9 px-0.5 sm:px-1 grid grid-cols-7 gap-x-0 gap-y-1">
-                            ${eventsOverlayHtml}
-                        </div>
-                    </div>
-                `;
+                showToast('儲存空間已滿，建議刪除部分圖庫圖片', true);
             }
         }
 
@@ -1479,17 +935,58 @@
             const files = Array.from(e.target.files || []);
             if (files.length === 0) return;
             files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = function(evt) {
-                    state.gallery.push(evt.target.result);
+                compressImage(file, 480, 0.78, (compressedDataUrl) => {
+                    state.gallery.push(compressedDataUrl);
                     saveToStorage(false);
                     renderStyleGallery();
                     renderPosterGalleryPicker();
-                };
-                reader.readAsDataURL(file);
+                });
             });
             e.target.value = '';
-            showToast(`已新增 ${files.length} 張圖片到圖庫！`);
+            showToast(`正在壓縮並新增 ${files.length} 張圖片到圖庫！`);
+        }
+
+        // 自動壓縮圖片，避免塞爆瀏覽器 localStorage（5MB 上限）
+        function compressImage(file, maxSize, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height) {
+                        if (width > maxSize) {
+                            height = Math.round((height * maxSize) / width);
+                            width = maxSize;
+                        }
+                    } else {
+                        if (height > maxSize) {
+                            width = Math.round((width * maxSize) / height);
+                            height = maxSize;
+                        }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAllGallery() {
+            if (!state.gallery || state.gallery.length === 0) {
+                showToast('圖庫目前已經是空的囉');
+                return;
+            }
+            state.gallery = [];
+            saveToStorage(false);
+            renderStyleGallery();
+            renderPosterGalleryPicker();
+            showToast('已清空所有圖庫圖片！');
         }
 
         function renderStyleGallery() {
@@ -1510,9 +1007,36 @@
         function selectGalleryAsLogo(idx) {
             if (!state.gallery[idx]) return;
             state.style.imageUrl = state.gallery[idx];
+            saveToStorage(false);
             applyStyleToUI();
             renderStyleGallery();
-            showToast('已套用為左上角 Logo');
+            showToast('已套用並儲存為左上角 Logo');
+        }
+
+        function removeFromGallery(idx) {
+            state.gallery.splice(idx, 1);
+            saveToStorage(false);
+            renderStyleGallery();
+            renderPosterGalleryPicker();
+            showToast('已從圖庫移除');
+        }
+        function pickEmoji(emoji) { document.getElementById('styleEmojiInput').value = emoji; }
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImage(file, 256, 0.85, (compressedDataUrl) => {
+                state.style.imageUrl = compressedDataUrl;
+                saveToStorage(false);
+                applyStyleToUI();
+                showToast('Logo 已更新並儲存！');
+            });
+        }
+        function clearCustomImage() {
+            state.style.imageUrl = '';
+            document.getElementById('styleImageInput').value = '';
+            saveToStorage(false);
+            applyStyleToUI();
+            showToast('已移除自訂 Logo');
         }
 
         function removeFromGallery(idx) {
