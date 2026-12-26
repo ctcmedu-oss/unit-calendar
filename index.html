@@ -1178,7 +1178,11 @@
             let addedCount = 0;
 
             lines.forEach((line, idx) => {
-                if (line === '上半年' || line === '下半年') return;
+                // 遇到「上半年」或「下半年」時，重設回公開狀態，避免被上半年的「其他-不列出」影響
+                if (line === '上半年' || line === '下半年') {
+                    activeVis = document.getElementById('bulkDefaultVisibility').value;
+                    return;
+                }
                 if (line.includes('其他') && line.includes('不列出')) {
                     activeVis = 'internal';
                     return;
@@ -1198,6 +1202,13 @@
                 else if (/\[活動\]/.test(text)) { category = 'activity'; text = text.replace(/\[活動\]/g, ''); }
                 else if (/\[護七\]/.test(text)) { category = 'retreat'; text = text.replace(/\[護七\]/g, ''); }
                 else if (/\[文教\]/.test(text)) { category = 'culture'; text = text.replace(/\[文教\]/g, ''); }
+                else if (activeVis === 'public') {
+                    // 智慧自動歸類（特別針對沒有小標題的「下半年」行程）
+                    if (/(法會|戒會|齋僧|團拜|掃塔|浴佛)/.test(text)) category = 'dharma';
+                    else if (/(禪七|禪三|精進禪修|護七)/.test(text)) category = 'retreat';
+                    else if (/(營|體驗營|典禮|頒證|餐敘)/.test(text)) category = 'activity';
+                    else if (/(研經班|培訓|講習|考試|入學考)/.test(text)) category = 'culture';
+                }
 
                 const rangeMatch = text.match(/^((?:\d{2,4}\/)?\d{1,2}\/\d{1,2}(?:\([一二三四五六日]\))?(?:[～~\-、](?:\d{2,4}\/)?\d{1,2}\/\d{1,2}(?:\([一二三四五六日]\))?)*)\s*(.+)$/);
                 
