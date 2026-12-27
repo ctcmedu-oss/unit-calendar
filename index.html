@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>專屬風格行事曆</title>
+    <title>後台管理 - 專屬風格行事曆</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Google Fonts: Noto Serif TC (典雅宋體), Noto Sans TC 與 Inter -->
@@ -53,7 +53,7 @@
                     <div>
                         <h1 id="calendarTitle" class="font-serif text-lg sm:text-xl font-bold text-[#1F332B] tracking-wide cursor-pointer hover:text-[#8C6D46] transition" onclick="openStyleModal()">我的專屬行事曆</h1>
                         <p class="text-xs text-[#78716C] flex items-center gap-1.5 mt-0.5">
-                            <span>清晰整理每一天的精彩行程</span>
+                            <span>後台管理模式</span>
                             <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-[#EFEBE3] text-[#78716C]">
                                 <span class="w-1.5 h-1.5 rounded-full bg-[#A8A29E]"></span>本機模式
                             </span>
@@ -61,7 +61,7 @@
                     </div>
                 </div>
 
-                <!-- 手機版快速新增按鈕（僅管理模式顯示） -->
+                <!-- 手機版快速新增按鈕 -->
                 <button onclick="openEventModal()" class="admin-only sm:hidden p-2.5 bg-[#2B463C] text-[#F8F5F0] rounded-xl shadow-sm active:scale-95">
                     <i data-lucide="plus" class="w-5 h-5"></i>
                 </button>
@@ -69,7 +69,6 @@
 
             <!-- 右側：操作按鈕與公開/內部切換 -->
             <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
-                <!-- 檢視權限切換器（僅管理模式顯示） -->
                 <div class="admin-only bg-[#EFEBE3] p-1 rounded-xl flex items-center text-xs sm:text-sm font-medium border border-[#E5DEC9]">
                     <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2C2A29] shadow-sm">
                         <i data-lucide="lock" class="w-3.5 h-3.5 text-[#A67C52]"></i>
@@ -81,13 +80,11 @@
                     </button>
                 </div>
 
-                <!-- 一鍵複製文字公告（給 LINE 群組用） -->
-                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-[#F2F6F4] border border-[#C9DBD2] text-[#2B5446] hover:bg-[#E6EFEA] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月/篩選後的行程文字，直接貼到 LINE 群組">
+                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-[#F2F6F4] border border-[#C9DBD2] text-[#2B5446] hover:bg-[#E6EFEA] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月行程文字，直接貼到 LINE 群組">
                     <i data-lucide="copy" class="w-4 h-4 text-[#3B6E5C]"></i>
                     <span class="hidden md:inline">複製公告</span>
                 </button>
 
-                <!-- 雲端同步按鈕（僅管理模式顯示） -->
                 <button onclick="openCloudModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
                     <i data-lucide="cloud" class="w-4 h-4 text-[#6B7E8A]"></i>
                     <span class="hidden md:inline">雲端同步</span>
@@ -95,7 +92,7 @@
 
                 <button onclick="openStyleModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
                     <i data-lucide="palette" class="w-4 h-4 text-[#8C6D46]"></i>
-                    <span class="hidden md:inline">風格與圖案</span>
+                    <span class="hidden md:inline">風格與分類</span>
                 </button>
 
                 <button onclick="openPosterModal()" class="px-3 py-2 bg-[#F9F3E8] border border-[#E4D1B1] text-[#7A5931] hover:bg-[#F2E7D3] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
@@ -122,7 +119,6 @@
         <!-- 左側展開欄位 -->
         <aside id="leftSidebar" class="w-full md:w-48 flex flex-col gap-2.5 shrink-0 md:sticky md:top-20 transition-all duration-300">
             
-            <!-- 公開模式提示橫幅 -->
             <div id="publicBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-emerald-800 text-xs shadow-sm">
                 <div class="flex items-start gap-2">
                     <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
@@ -134,11 +130,11 @@
             </div>
 
             <!-- 分類篩選卡片 -->
-            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200/80">
+            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9]">
                 <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-xs font-bold text-slate-700 flex items-center gap-1">分類</h2>
+                    <h2 class="text-xs font-bold text-[#2C2A29] flex items-center gap-1">分類</h2>
                     <div class="flex items-center gap-1.5">
-                        <button id="btnShowAll" onclick="setCategoryFilter('all')" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 transition">全部</button>
+                        <button id="btnShowAll" onclick="setCategoryFilter('all')" class="text-[11px] font-medium text-[#2B463C] hover:underline transition">全部</button>
                         <button onclick="toggleSidebar()" class="hidden md:flex p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="收合側欄（滿版行事曆）">
                             <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
                         </button>
@@ -148,46 +144,46 @@
             </div>
 
             <!-- 近期/當日行程清單 -->
-            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200/80 flex-1 flex flex-col">
+            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9] flex-1 flex flex-col">
                 <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-xs font-bold text-slate-700">
+                    <h2 class="text-xs font-bold text-[#2C2A29]">
                         <span id="sidebarListTitle">本月細項</span>
                     </h2>
-                    <span id="eventCountBadge" class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-medium">0 筆</span>
+                    <span id="eventCountBadge" class="text-[10px] bg-[#EFEBE3] text-[#5C5549] px-1.5 py-0.5 rounded-full font-medium">0 筆</span>
                 </div>
                 <div id="upcomingEventsList" class="space-y-1.5 overflow-y-auto md:max-h-[calc(100vh-300px)] min-h-[160px] pr-0.5"></div>
             </div>
         </aside>
 
         <!-- 右側主區域：月曆檢視 -->
-        <section class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-6 flex flex-col min-w-0">
+        <section class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-4 sm:p-6 flex flex-col min-w-0">
             <div class="flex items-center justify-between mb-5">
                 <div class="flex items-center gap-2.5 sm:gap-3">
-                    <button id="expandSidebarBtn" onclick="toggleSidebar()" class="hidden p-2 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-xl transition flex items-center gap-1.5 text-xs font-medium" title="展開左側分類與細項">
+                    <button id="expandSidebarBtn" onclick="toggleSidebar()" class="hidden p-2 bg-[#EFEBE3] hover:bg-[#E5DEC9] text-[#2C2A29] rounded-xl transition flex items-center gap-1.5 text-xs font-medium" title="展開左側分類與細項">
                         <i data-lucide="panel-left-open" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">分類與細項</span>
                     </button>
-                    <h2 id="currentMonthYear" class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">2026年 12月</h2>
-                    <button onclick="goToToday()" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition">回到今天</button>
+                    <h2 id="currentMonthYear" class="font-serif text-xl sm:text-2xl font-bold text-[#1F332B] tracking-tight">2027年 1月</h2>
+                    <button onclick="goToToday()" class="px-2.5 py-1 text-xs font-medium bg-[#EFEBE3] hover:bg-[#E5DEC9] text-[#5C5549] rounded-lg transition">回到今天</button>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button onclick="changeMonth(-1)" class="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition" title="上個月">
+                    <button onclick="changeMonth(-1)" class="p-2 hover:bg-[#FAF7F2] rounded-xl text-[#5C5549] transition" title="上個月">
                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
                     </button>
-                    <button onclick="changeMonth(1)" class="p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition" title="下個月">
+                    <button onclick="changeMonth(1)" class="p-2 hover:bg-[#FAF7F2] rounded-xl text-[#5C5549] transition" title="下個月">
                         <i data-lucide="chevron-right" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
 
-            <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-xs font-bold text-slate-400 uppercase tracking-wider">
-                <div class="text-rose-400">日</div>
+            <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-xs font-bold text-[#8C8273] uppercase tracking-wider">
+                <div class="text-[#B85C62]">日</div>
                 <div>一</div>
                 <div>二</div>
                 <div>三</div>
                 <div>四</div>
                 <div>五</div>
-                <div class="text-indigo-400">六</div>
+                <div class="text-[#4E6991]">六</div>
             </div>
 
             <div id="calendarGrid" class="flex flex-col gap-1 sm:gap-1.5 flex-1"></div>
@@ -195,12 +191,12 @@
     </main>
 
     <!-- 提示訊息框 (Toast) -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium pointer-events-none">
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#2C2A29] text-[#F8F5F0] px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium pointer-events-none">
         <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
         <span id="toastMessage">已儲存</span>
     </div>
 
-    <!-- Modal 0: 雲端同步設定 (/exec 網址) -->
+    <!-- Modal 0: 雲端同步設定 -->
     <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'cloudModal')">
         <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-sky-50/60">
@@ -231,7 +227,6 @@
                         <span>立即上傳雲端</span>
                     </button>
                 </div>
-                <!-- 前台 / 後台專屬網址一鍵複製 -->
                 <div class="pt-3 border-t border-slate-100 space-y-2">
                     <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <i data-lucide="link" class="w-3.5 h-3.5 text-indigo-500"></i>
@@ -276,31 +271,26 @@
                 <input type="hidden" id="eventId">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">行程標題 *</label>
-                    <input type="text" id="eventTitle" required placeholder="例如：藥師法會、志工培訓..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+                    <input type="text" id="eventTitle" required placeholder="例如：藥師法會、志工培訓..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">日期 *</label>
-                        <input type="date" id="eventDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+                        <input type="date" id="eventDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">時間 (選填)</label>
-                        <input type="time" id="eventTime" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+                        <input type="time" id="eventTime" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">分類</label>
-                        <select id="eventCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm bg-white transition">
-                            <option value="dharma">🙏 法會</option>
-                            <option value="activity">🎉 活動</option>
-                            <option value="retreat">🪷 護七</option>
-                            <option value="culture">📚 文教</option>
-                        </select>
+                        <select id="eventCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm bg-white transition"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">貼紙圖案</label>
-                        <input type="text" id="eventEmoji" maxlength="2" placeholder="🙏" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm text-center transition">
+                        <input type="text" id="eventEmoji" maxlength="2" placeholder="🙏" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm text-center transition">
                     </div>
                 </div>
                 <div>
@@ -318,13 +308,13 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">備註 (選填)</label>
-                    <textarea id="eventNotes" rows="2" placeholder="地點、注意事項..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm resize-none transition"></textarea>
+                    <textarea id="eventNotes" rows="2" placeholder="地點、注意事項..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm resize-none transition"></textarea>
                 </div>
                 <div class="flex items-center justify-between pt-2">
                     <button type="button" id="deleteEventBtn" onclick="deleteCurrentEvent()" class="hidden px-3.5 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-sm font-medium transition">刪除</button>
                     <div class="flex items-center gap-2 ml-auto">
                         <button type="button" onclick="closeModal('eventModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-md shadow-indigo-200 transition">儲存行程</button>
+                        <button type="submit" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition">儲存行程</button>
                     </div>
                 </div>
             </form>
@@ -334,9 +324,9 @@
     <!-- Modal 2: 條列式批次匯入 -->
     <div id="bulkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'bulkModal')">
         <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-100">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/50">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F8F5F0]">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="list-plus" class="w-5 h-5 text-indigo-600"></i>
+                    <i data-lucide="list-plus" class="w-5 h-5 text-[#2B463C]"></i>
                     <h3 class="text-lg font-bold text-slate-800">條列式批次匯入</h3>
                 </div>
                 <button onclick="closeModal('bulkModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
@@ -344,28 +334,23 @@
                 </button>
             </div>
             <div class="p-6 space-y-4">
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1">
-                    <p class="font-bold text-slate-700">📌 智慧匯入說明（支援 Word 行事曆格式）：</p>
+                <div class="bg-[#FAF7F2] border border-[#E5DEC9] rounded-2xl p-3.5 text-xs text-[#5C5549] space-y-1">
+                    <p class="font-bold text-[#2C2A29]">📌 智慧匯入說明（支援 Word 行事曆格式）：</p>
                     <p>• 自動辨識 <b>民國年</b>（如 115/12/31、116/01/15）與跨日區間</p>
                     <p>• 遇到 <b>法會 / 活動 / 護七 / 文教</b> 標題會自動歸類</p>
-                    <p>• 遇到 <b>其他-不列出</b> 段落會自動設為「🔒 僅內部可看」</p>
+                    <p>• 遇到 <b>其他-不列出</b> 會自動設為「僅內部可看」；遇到 <b>下半年</b> 會自動重設回公開</p>
                 </div>
                 <div>
-                    <textarea id="bulkText" rows="7" placeholder="直接把整份行事曆內容複製貼上在這裡即可..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm leading-relaxed transition"></textarea>
+                    <textarea id="bulkText" rows="7" placeholder="直接把整份行事曆內容複製貼上在這裡即可..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm leading-relaxed transition"></textarea>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">預設分類</label>
-                        <select id="bulkDefaultCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
-                            <option value="dharma">🙏 法會</option>
-                            <option value="activity">🎉 活動</option>
-                            <option value="retreat">🪷 護七</option>
-                            <option value="culture">📚 文教</option>
-                        </select>
+                        <select id="bulkDefaultCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#2B463C]"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">預設權限</label>
-                        <select id="bulkDefaultVisibility" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-indigo-500">
+                        <select id="bulkDefaultVisibility" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#2B463C]">
                             <option value="public">🌐 對外公開顯示</option>
                             <option value="internal">🔒 僅內部可看</option>
                         </select>
@@ -373,7 +358,7 @@
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                    <button type="button" onclick="processBulkImport()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium shadow-md shadow-indigo-200 transition flex items-center gap-1.5">
+                    <button type="button" onclick="processBulkImport()" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition flex items-center gap-1.5">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         <span>一鍵解析並匯入</span>
                     </button>
@@ -382,65 +367,97 @@
         </div>
     </div>
 
-    <!-- Modal 3: 個人風格與圖案 -->
+    <!-- Modal 3: 風格、圖庫與「自訂分類與顏色」 -->
     <div id="styleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'styleModal')">
-        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-purple-50/50">
+        <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#FAF7F2] shrink-0">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="palette" class="w-5 h-5 text-purple-600"></i>
-                    <h3 class="text-lg font-bold text-slate-800">風格與圖案設定</h3>
+                    <i data-lucide="palette" class="w-5 h-5 text-[#8C6D46]"></i>
+                    <h3 class="text-lg font-bold text-[#2C2A29]">風格、圖庫與分類管理</h3>
                 </div>
                 <button onclick="closeModal('styleModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 space-y-4">
+            <div class="p-6 space-y-5 overflow-y-auto flex-1">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">行事曆標題</label>
-                    <input type="text" id="styleTitleInput" placeholder="我的專屬行事曆" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none text-sm transition">
+                    <input type="text" id="styleTitleInput" placeholder="我的專屬行事曆" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#8C6D46] outline-none text-sm transition">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">代表圖案 (Emoji)</label>
-                    <input type="text" id="styleEmojiInput" maxlength="2" placeholder="🪷" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none text-sm text-center transition mb-2">
+                    <input type="text" id="styleEmojiInput" maxlength="2" placeholder="🪷" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#8C6D46] outline-none text-sm text-center transition mb-2">
                     <div class="flex flex-wrap gap-1.5 justify-center">
-                        <button type="button" onclick="pickEmoji('🪷')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🪷</button>
-                        <button type="button" onclick="pickEmoji('🙏')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🙏</button>
-                        <button type="button" onclick="pickEmoji('✨')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">✨</button>
-                        <button type="button" onclick="pickEmoji('🌸')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🌸</button>
-                        <button type="button" onclick="pickEmoji('📚')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">📚</button>
-                        <button type="button" onclick="pickEmoji('🗓️')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🗓️</button>
-                        <button type="button" onclick="pickEmoji('🎉')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🎉</button>
-                        <button type="button" onclick="pickEmoji('🌿')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-purple-100 text-lg transition">🌿</button>
+                        <button type="button" onclick="pickEmoji('🪷')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🪷</button>
+                        <button type="button" onclick="pickEmoji('🙏')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🙏</button>
+                        <button type="button" onclick="pickEmoji('✨')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">✨</button>
+                        <button type="button" onclick="pickEmoji('🌸')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🌸</button>
+                        <button type="button" onclick="pickEmoji('📚')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">📚</button>
+                        <button type="button" onclick="pickEmoji('🗓️')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🗓️</button>
+                        <button type="button" onclick="pickEmoji('🎉')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🎉</button>
+                        <button type="button" onclick="pickEmoji('🌿')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🌿</button>
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">或上傳專屬圖片 / Logo</label>
                     <div class="flex items-center gap-2">
-                        <input type="file" id="styleImageInput" accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer">
+                        <input type="file" id="styleImageInput" accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#F2E7D3] file:text-[#7A5931] hover:file:bg-[#E8D5B5] cursor-pointer">
                         <button type="button" onclick="clearCustomImage()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl shrink-0 transition">移除圖片</button>
                     </div>
                 </div>
+
                 <!-- 我的專屬圖庫 -->
                 <div class="pt-3 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2">
                         <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <i data-lucide="images" class="w-3.5 h-3.5 text-purple-500"></i>
+                            <i data-lucide="images" class="w-3.5 h-3.5 text-[#8C6D46]"></i>
                             <span>我的專屬圖庫（可存多張）</span>
                         </label>
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="clearAllGallery()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-[11px] font-medium transition">清空圖庫</button>
-                            <label class="cursor-pointer px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-[11px] font-bold transition">
+                            <label class="cursor-pointer px-2.5 py-1 bg-[#F2E7D3] hover:bg-[#E8D5B5] text-[#7A5931] rounded-lg text-[11px] font-bold transition">
                                 + 上傳至圖庫
                                 <input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden">
                             </label>
                         </div>
                     </div>
-                    <div id="styleGalleryGrid" class="grid grid-cols-4 gap-2 max-h-32 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-100"></div>
-                    <p class="text-[10px] text-slate-400 mt-1.5">點擊圖片即可直接設為左上角 Logo，海報背景也能直接套用（自動壓縮不佔空間）。</p>
+                    <div id="styleGalleryGrid" class="grid grid-cols-4 gap-2 max-h-28 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-100"></div>
                 </div>
+
+                <!-- 自訂分類選項與顏色管理 -->
+                <div class="pt-4 border-t border-[#E5DEC9]">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-bold text-[#2C2A29] flex items-center gap-1.5">
+                            <i data-lucide="tags" class="w-3.5 h-3.5 text-[#2B463C]"></i>
+                            <span>分類選項與顏色管理</span>
+                        </label>
+                    </div>
+                    <div id="customCategoriesList" class="space-y-1.5 mb-3"></div>
+                    <!-- 新增分類表單 -->
+                    <div class="bg-[#FAF7F2] border border-[#E5DEC9] rounded-2xl p-3 space-y-2">
+                        <p class="text-[11px] font-bold text-[#5C5549]">+ 新增自訂分類</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" id="newCatLabel" placeholder="名稱(如:講座)" class="col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#2B463C] bg-white">
+                            <input type="text" id="newCatEmoji" maxlength="2" placeholder="圖示 📌" class="px-2 py-1.5 rounded-xl border border-slate-200 text-xs text-center outline-none focus:border-[#2B463C] bg-white">
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <select id="newCatColor" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
+                                <option value="gold">鎏金琥珀</option>
+                                <option value="jade">墨綠青玉</option>
+                                <option value="rose">胭脂玫紅</option>
+                                <option value="slate">黛青靛藍</option>
+                                <option value="purple">紫藤雅韻</option>
+                                <option value="teal">湖水青綠</option>
+                                <option value="orange">暖陽橘紅</option>
+                            </select>
+                            <button type="button" onclick="addCustomCategory()" class="px-3.5 py-1.5 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-xs font-bold shrink-0 transition">新增</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('styleModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                    <button type="button" onclick="saveStyleSettings()" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-medium shadow-md shadow-purple-200 transition">套用設定</button>
+                    <button type="button" onclick="saveStyleSettings()" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition">套用並同步</button>
                 </div>
             </div>
         </div>
@@ -449,9 +466,9 @@
     <!-- Modal 4: 群組轉發海報產生器 -->
     <div id="posterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'posterModal')">
         <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[92vh] shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50/60 shrink-0">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F9F3E8] shrink-0">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="image" class="w-5 h-5 text-amber-600"></i>
+                    <i data-lucide="image" class="w-5 h-5 text-[#9A7240]"></i>
                     <h3 class="text-lg font-bold text-slate-800">製作群組轉發海報</h3>
                 </div>
                 <button onclick="closeModal('posterModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
@@ -477,7 +494,7 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示範圍</label>
                             <select id="posterScope" onchange="initPosterEventSelection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-                                <option value="all_visible">所有已篩選行程（適合全年/半年）</option>
+                                <option value="all_visible">所有已篩選行程</option>
                                 <option value="current_month">僅目前檢視月份</option>
                             </select>
                         </div>
@@ -537,23 +554,49 @@
     <script>
         // 預設 Google Apps Script (/exec) 網址
         const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzKz0F8KBIgATeRlCK0RZkbnaEbUDxgDRzpYr34OSE7SvM47pEAUTFkX29oq-EaBkM/exec';
-
-        // 網址參數檢查：?mode=public 代表「純檢視對外公開版」
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_PUBLIC_ONLY_MODE = URL_PARAMS.get('mode') === 'public';
 
-        const CATEGORIES = {
-            dharma:   { id: 'dharma',   label: '法會', emoji: '🙏', bg: 'bg-[#FBF3E4]', text: 'text-[#8C5E2A]', border: 'border-[#E8D2A6]', dot: 'bg-[#C28E4E]' },
-            activity: { id: 'activity', label: '活動', emoji: '🎉', bg: 'bg-[#F9EDED]', text: 'text-[#8F3F44]', border: 'border-[#E8C8CA]', dot: 'bg-[#B85C62]' },
-            retreat:  { id: 'retreat',  label: '護七', emoji: '🪷', bg: 'bg-[#EDF5F1]', text: 'text-[#2B5B4A]', border: 'border-[#C1DACF]', dot: 'bg-[#3D7A64]' },
-            culture:  { id: 'culture',  label: '文教', emoji: '📚', bg: 'bg-[#EEF1F5]', text: 'text-[#364968]', border: 'border-[#C8D3E3]', dot: 'bg-[#4E6991]' }
+        // 顏色主題對照表（供自訂分類使用）
+        const COLOR_PRESETS = {
+            gold:   { bg: 'bg-[#FBF3E4]', text: 'text-[#8C5E2A]', border: 'border-[#E8D2A6]', dot: 'bg-[#C28E4E]' },
+            jade:   { bg: 'bg-[#EDF5F1]', text: 'text-[#2B5B4A]', border: 'border-[#C1DACF]', dot: 'bg-[#3D7A64]' },
+            rose:   { bg: 'bg-[#F9EDED]', text: 'text-[#8F3F44]', border: 'border-[#E8C8CA]', dot: 'bg-[#B85C62]' },
+            slate:  { bg: 'bg-[#EEF1F5]', text: 'text-[#364968]', border: 'border-[#C8D3E3]', dot: 'bg-[#4E6991]' },
+            purple: { bg: 'bg-[#F3EEF7]', text: 'text-[#5C3D7A]', border: 'border-[#D9C7E8]', dot: 'bg-[#845EA8]' },
+            teal:   { bg: 'bg-[#EBF5F5]', text: 'text-[#265C5C]', border: 'border-[#BCE0E0]', dot: 'bg-[#3B8282]' },
+            orange: { bg: 'bg-[#FCF0E8]', text: 'text-[#964B28]', border: 'border-[#ECCBB8]', dot: 'bg-[#C96B3D]' }
         };
 
+        // 預設五大分類（含「國定假日」）
+        const DEFAULT_CATEGORIES = {
+            dharma:   { id: 'dharma',   label: '法會',     emoji: '🙏', colorKey: 'gold',   ...COLOR_PRESETS.gold },
+            activity: { id: 'activity', label: '活動',     emoji: '🎉', colorKey: 'rose',   ...COLOR_PRESETS.rose },
+            retreat:  { id: 'retreat',  label: '護七',     emoji: '🪷', colorKey: 'jade',   ...COLOR_PRESETS.jade },
+            culture:  { id: 'culture',  label: '文教',     emoji: '📚', colorKey: 'slate',  ...COLOR_PRESETS.slate },
+            holiday:  { id: 'holiday',  label: '國定假日', emoji: '🇹🇼', colorKey: 'orange', ...COLOR_PRESETS.orange }
+        };
+
+        // 2027（民國116年）台灣真正國定假日資料
+        const TAIWAN_HOLIDAYS_2027 = [
+            { id: 'hol-2027-01-01', date: '2027-01-01', title: '中華民國開國紀念日 (元旦)', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '01/01', isSystemHoliday: true },
+            { id: 'hol-2027-02-05', date: '2027-02-05', title: '農曆除夕', category: 'holiday', emoji: '🧧', visibility: 'public', displayRange: '02/05', isSystemHoliday: true },
+            { id: 'hol-2027-02-06', date: '2027-02-06', endDate: '2027-02-08', title: '春節 (初一～初三)', category: 'holiday', emoji: '🧧', visibility: 'public', displayRange: '02/06～02/08', isSystemHoliday: true },
+            { id: 'hol-2027-02-28', date: '2027-02-28', title: '和平紀念日 (228)', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '02/28', isSystemHoliday: true },
+            { id: 'hol-2027-04-04', date: '2027-04-04', title: '兒童節', category: 'holiday', emoji: '🎈', visibility: 'public', displayRange: '04/04', isSystemHoliday: true },
+            { id: 'hol-2027-04-05', date: '2027-04-05', title: '民族掃墓節 (清明節)', category: 'holiday', emoji: '🌿', visibility: 'public', displayRange: '04/05', isSystemHoliday: true },
+            { id: 'hol-2027-05-01', date: '2027-05-01', title: '勞動節', category: 'holiday', emoji: '🛠️', visibility: 'public', displayRange: '05/01', isSystemHoliday: true },
+            { id: 'hol-2027-06-09', date: '2027-06-09', title: '端午節', category: 'holiday', emoji: '🐉', visibility: 'public', displayRange: '06/09', isSystemHoliday: true },
+            { id: 'hol-2027-09-15', date: '2027-09-15', title: '中秋節', category: 'holiday', emoji: '🌕', visibility: 'public', displayRange: '09/15', isSystemHoliday: true },
+            { id: 'hol-2027-10-10', date: '2027-10-10', title: '國慶日 (雙十節)', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '10/10', isSystemHoliday: true }
+        ];
+
         let state = {
-            currentDate: new Date(2026, 11, 26),
+            currentDate: new Date(2027, 0, 1), // 預設顯示 2027 年 1 月，直接看到國定假日
             viewMode: IS_PUBLIC_ONLY_MODE ? 'public' : 'internal',
             activeCategory: 'all',
             events: [],
+            categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
             gallery: [],
             cloudUrl: DEFAULT_CLOUD_URL,
             style: {
@@ -565,6 +608,8 @@
 
         window.onload = function() {
             loadFromStorage();
+            ensureHolidaysPresent();
+            refreshCategorySelects();
 
             if (IS_PUBLIC_ONLY_MODE) {
                 state.viewMode = 'public';
@@ -580,10 +625,7 @@
             renderSidebarList();
             lucide.createIcons();
 
-            // 有雲端網址時自動拉取最新資料
-            if (state.cloudUrl) {
-                syncFromCloud(false);
-            }
+            if (state.cloudUrl) syncFromCloud(false);
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
@@ -592,6 +634,13 @@
             });
         };
 
+        function ensureHolidaysPresent() {
+            const existingIds = new Set(state.events.map(e => e.id));
+            TAIWAN_HOLIDAYS_2027.forEach(h => {
+                if (!existingIds.has(h.id)) state.events.push({ ...h });
+            });
+        }
+
         function loadFromStorage() {
             try {
                 const saved = localStorage.getItem('personal_calendar_data_v1');
@@ -599,18 +648,20 @@
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed.events)) state.events = parsed.events;
                     if (Array.isArray(parsed.gallery)) state.gallery = parsed.gallery;
+                    if (parsed.categories && typeof parsed.categories === 'object') {
+                        state.categories = { ...DEFAULT_CATEGORIES, ...parsed.categories };
+                    }
                     if (parsed.style) state.style = { ...state.style, ...parsed.style };
                     if (parsed.cloudUrl) state.cloudUrl = parsed.cloudUrl;
                 }
-            } catch (e) {
-                console.error('讀取儲存資料失敗:', e);
-            }
+            } catch (e) { console.error('讀取儲存資料失敗:', e); }
         }
 
         function saveToStorage(triggerCloudSync = true) {
             try {
                 localStorage.setItem('personal_calendar_data_v1', JSON.stringify({
                     events: state.events,
+                    categories: state.categories,
                     gallery: state.gallery,
                     style: state.style,
                     cloudUrl: state.cloudUrl
@@ -624,19 +675,84 @@
             }
         }
 
-        // ====== 雲端同步與前台/後台網址 ======
+        // ====== 自訂分類管理 ======
+        function refreshCategorySelects() {
+            const optionsHtml = Object.values(state.categories)
+                .map(c => `<option value="${c.id}">${c.emoji} ${c.label}</option>`)
+                .join('');
+            const evSel = document.getElementById('eventCategory');
+            const bulkSel = document.getElementById('bulkDefaultCategory');
+            if (evSel) evSel.innerHTML = optionsHtml;
+            if (bulkSel) bulkSel.innerHTML = optionsHtml;
+        }
+
+        function renderCustomCategoriesList() {
+            const listEl = document.getElementById('customCategoriesList');
+            if (!listEl) return;
+            listEl.innerHTML = Object.values(state.categories).map(cat => {
+                const isDefault = ['dharma', 'activity', 'retreat', 'culture', 'holiday'].includes(cat.id);
+                return `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border ${cat.border} ${cat.bg} ${cat.text} text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full ${cat.dot}"></span>
+                            <span>${cat.emoji}</span>
+                            <span class="font-bold">${cat.label}</span>
+                        </div>
+                        ${isDefault ? `<span class="text-[10px] opacity-60">內建</span>` : `<button type="button" onclick="deleteCustomCategory('${cat.id}')" class="text-rose-600 hover:underline text-[11px] font-bold">刪除</button>`}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addCustomCategory() {
+            const label = document.getElementById('newCatLabel').value.trim();
+            const emoji = document.getElementById('newCatEmoji').value.trim() || '📌';
+            const colorKey = document.getElementById('newCatColor').value;
+            if (!label) {
+                showToast('請輸入分類名稱', true);
+                return;
+            }
+            const id = 'cat_' + Date.now();
+            state.categories[id] = {
+                id,
+                label,
+                emoji,
+                colorKey,
+                ...COLOR_PRESETS[colorKey]
+            };
+            document.getElementById('newCatLabel').value = '';
+            document.getElementById('newCatEmoji').value = '';
+            saveToStorage(true);
+            refreshCategorySelects();
+            renderCustomCategoriesList();
+            renderCategoryFilters();
+            renderCalendar();
+            showToast(`已新增分類「${label}」！`);
+        }
+
+        function deleteCustomCategory(id) {
+            delete state.categories[id];
+            if (state.activeCategory === id) state.activeCategory = 'all';
+            saveToStorage(true);
+            refreshCategorySelects();
+            renderCustomCategoriesList();
+            renderCategoryFilters();
+            renderCalendar();
+            showToast('已刪除自訂分類');
+        }
+
+        // ====== 雲端同步 ======
         function openCloudModal() {
-            if (IS_PUBLIC_ONLY_MODE) return;
             document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
-            const baseUrl = window.location.href.split('?')[0];
-            document.getElementById('publicShareUrlText').textContent = baseUrl + '?mode=public';
-            document.getElementById('adminShareUrlText').textContent = baseUrl;
+            const baseUrl = window.location.href.split('?')[0].replace(/admin\.html$/i, 'index.html');
+            document.getElementById('publicShareUrlText').textContent = baseUrl;
+            document.getElementById('adminShareUrlText').textContent = window.location.href.split('?')[0];
             openModal('cloudModal');
         }
 
         function copyShareUrl(type) {
-            const baseUrl = window.location.href.split('?')[0];
-            const url = type === 'public' ? (baseUrl + '?mode=public') : baseUrl;
+            const baseUrl = window.location.href.split('?')[0].replace(/admin\.html$/i, 'index.html');
+            const url = type === 'public' ? baseUrl : window.location.href.split('?')[0];
             const temp = document.createElement('textarea');
             temp.value = url;
             document.body.appendChild(temp);
@@ -698,6 +814,7 @@
                 const data = await res.json();
                 if (data && Array.isArray(data.events)) {
                     state.events = data.events;
+                    ensureHolidaysPresent();
                     if (data.style) {
                         state.style = { ...state.style, ...data.style };
                         applyStyleToUI();
@@ -707,8 +824,6 @@
                     renderCalendar();
                     renderSidebarList();
                     if (showSuccessToast) showToast('已從雲端同步最新行程！');
-                } else {
-                    if (showSuccessToast) showToast('雲端尚無資料或格式不符', true);
                 }
             } catch (err) {
                 console.error('雲端讀取失敗:', err);
@@ -719,19 +834,12 @@
         }
 
         async function syncToCloud(showSuccessToast = true) {
-            if (!state.cloudUrl) {
-                if (showSuccessToast) showToast('請先填寫 /exec 雲端網址', true);
-                return;
-            }
+            if (!state.cloudUrl) return;
             updateCloudStatusBadge(true);
             try {
                 const payload = JSON.stringify({
                     events: state.events,
-                    style: {
-                        title: state.style.title,
-                        emoji: state.style.emoji,
-                        imageUrl: state.style.imageUrl || ''
-                    }
+                    style: { title: state.style.title, emoji: state.style.emoji, imageUrl: state.style.imageUrl || '' }
                 });
                 await fetch(state.cloudUrl, {
                     method: 'POST',
@@ -741,7 +849,7 @@
                 if (showSuccessToast) showToast('已成功上傳至雲端！');
             } catch (err) {
                 console.error('雲端上傳失敗:', err);
-                if (showSuccessToast) showToast('雲端上傳失敗，請檢查網路或網址', true);
+                if (showSuccessToast) showToast('雲端上傳失敗，請檢查網路', true);
             } finally {
                 updateCloudStatusBadge(false);
             }
@@ -753,31 +861,22 @@
             const month = state.currentDate.getMonth() + 1;
             const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
             const monthEvents = getFilteredEvents()
-                .filter(e => {
-                    if (e.date.startsWith(monthPrefix)) return true;
-                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
-                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
-                    return false;
-                })
+                .filter(e => e.date.startsWith(monthPrefix) || (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`))
                 .sort((a, b) => a.date.localeCompare(b.date));
 
             if (monthEvents.length === 0) {
                 showToast('本月尚無行程可複製', true);
                 return;
             }
-
             let text = `【${state.style.title}】${year}年${month}月 行程公告\n\n`;
-            Object.values(CATEGORIES).forEach(cat => {
+            Object.values(state.categories).forEach(cat => {
                 const list = monthEvents.filter(e => e.category === cat.id);
                 if (list.length === 0) return;
                 text += `${cat.emoji} ${cat.label}\n`;
-                list.forEach(ev => {
-                    text += `• ${ev.displayRange || ev.date.slice(5).replace('-', '/')}　${ev.title}\n`;
-                });
+                list.forEach(ev => { text += `• ${ev.displayRange || ev.date.slice(5).replace('-', '/')}　${ev.title}\n`; });
                 text += `\n`;
             });
             text += `歡迎轉發分享 🙏`;
-
             const temp = document.createElement('textarea');
             temp.value = text;
             document.body.appendChild(temp);
@@ -787,7 +886,7 @@
             showToast('已複製本月公告，可直接貼到 LINE 群組！');
         }
 
-        // ====== 核心篩選與渲染 ======
+        // ====== 篩選與渲染 ======
         function getFilteredEvents() {
             return state.events.filter(ev => {
                 if (state.viewMode === 'public' && ev.visibility === 'internal') return false;
@@ -801,7 +900,6 @@
             const internalBtn = document.getElementById('viewModeInternal');
             const publicBtn = document.getElementById('viewModePublic');
             const banner = document.getElementById('publicBanner');
-
             if (mode === 'internal') {
                 internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2C2A29] shadow-sm';
                 publicBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]';
@@ -811,7 +909,6 @@
                 internalBtn.className = 'px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]';
                 banner.classList.remove('hidden');
             }
-
             renderCategoryFilters();
             renderCalendar();
             renderSidebarList();
@@ -827,22 +924,15 @@
         function renderCategoryFilters() {
             const container = document.getElementById('categoryFilters');
             if (!container) return;
-
             const showAllBtn = document.getElementById('btnShowAll');
             if (showAllBtn) {
-                showAllBtn.className = state.activeCategory === 'all'
-                    ? 'text-[11px] font-bold text-indigo-600'
-                    : 'text-[11px] font-medium text-slate-400 hover:text-indigo-600 transition';
+                showAllBtn.className = state.activeCategory === 'all' ? 'text-[11px] font-bold text-[#2B463C]' : 'text-[11px] font-medium text-slate-400 hover:text-[#2B463C] transition';
             }
-
-            container.innerHTML = Object.values(CATEGORIES).map(cat => {
+            container.innerHTML = Object.values(state.categories).map(cat => {
                 const isActive = state.activeCategory === cat.id;
-                const activeClass = isActive
-                    ? `${cat.bg} ${cat.text} ${cat.border} ring-1 ring-current/20`
-                    : 'bg-slate-50/70 text-slate-600 border-slate-100 hover:bg-slate-100';
+                const activeClass = isActive ? `${cat.bg} ${cat.text} ${cat.border} ring-1 ring-current/20` : 'bg-slate-50/70 text-slate-600 border-slate-100 hover:bg-slate-100';
                 return `
-                    <button onclick="setCategoryFilter('${cat.id}')"
-                        class="px-2 py-1.5 rounded-xl border text-xs font-medium transition flex items-center gap-1.5 ${activeClass}">
+                    <button onclick="setCategoryFilter('${cat.id}')" class="px-2 py-1.5 rounded-xl border text-xs font-medium transition flex items-center gap-1.5 ${activeClass}">
                         <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0"></span>
                         <span class="truncate">${cat.label}</span>
                     </button>
@@ -866,8 +956,7 @@
             const cells = [];
             for (let i = 0; i < firstDay; i++) cells.push(null);
             for (let day = 1; day <= daysInMonth; day++) {
-                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                cells.push({ day, dateStr });
+                cells.push({ day, dateStr: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}` });
             }
             while (cells.length % 7 !== 0) cells.push(null);
 
@@ -880,33 +969,18 @@
                 const segments = [];
                 filteredEvents.forEach(ev => {
                     if (ev.dates && Array.isArray(ev.dates) && ev.dates.length > 0) {
-                        const inWeek = weekCells
-                            .map((c, idx) => (c && ev.dates.includes(c.dateStr)) ? idx : -1)
-                            .filter(idx => idx !== -1);
+                        const inWeek = weekCells.map((c, idx) => (c && ev.dates.includes(c.dateStr)) ? idx : -1).filter(idx => idx !== -1);
                         let i = 0;
                         while (i < inWeek.length) {
-                            let startIdx = inWeek[i];
-                            let endIdx = startIdx;
-                            while (i + 1 < inWeek.length && inWeek[i + 1] === endIdx + 1) {
-                                i++;
-                                endIdx = inWeek[i];
-                            }
-                            segments.push({
-                                ev,
-                                startCol: startIdx,
-                                endCol: endIdx,
-                                isActualStart: weekCells[startIdx].dateStr === ev.date,
-                                isActualEnd: weekCells[endIdx].dateStr === ev.dates[ev.dates.length - 1]
-                            });
+                            let startIdx = inWeek[i], endIdx = startIdx;
+                            while (i + 1 < inWeek.length && inWeek[i + 1] === endIdx + 1) { i++; endIdx = inWeek[i]; }
+                            segments.push({ ev, startCol: startIdx, endCol: endIdx, isActualStart: weekCells[startIdx].dateStr === ev.date, isActualEnd: weekCells[endIdx].dateStr === ev.dates[ev.dates.length - 1] });
                             i++;
                         }
                     } else {
-                        const evStart = ev.date;
-                        const evEnd = ev.endDate || ev.date;
+                        const evStart = ev.date, evEnd = ev.endDate || ev.date;
                         if (evEnd < weekStart || evStart > weekEnd) return;
-
-                        let startCol = -1;
-                        let endCol = -1;
+                        let startCol = -1, endCol = -1;
                         for (let c = 0; c < 7; c++) {
                             if (!weekCells[c]) continue;
                             if (weekCells[c].dateStr >= evStart && weekCells[c].dateStr <= evEnd) {
@@ -914,85 +988,40 @@
                                 endCol = c;
                             }
                         }
-                        if (startCol !== -1) {
-                            segments.push({
-                                ev,
-                                startCol,
-                                endCol,
-                                isActualStart: weekCells[startCol].dateStr === evStart,
-                                isActualEnd: weekCells[endCol].dateStr === evEnd
-                            });
-                        }
+                        if (startCol !== -1) segments.push({ ev, startCol, endCol, isActualStart: weekCells[startCol].dateStr === evStart, isActualEnd: weekCells[endCol].dateStr === evEnd });
                     }
                 });
 
-                segments.sort((a, b) => {
-                    if (a.startCol !== b.startCol) return a.startCol - b.startCol;
-                    return (b.endCol - b.startCol) - (a.endCol - a.startCol);
-                });
+                segments.sort((a, b) => a.startCol !== b.startCol ? a.startCol - b.startCol : (b.endCol - b.startCol) - (a.endCol - a.startCol));
 
                 const tracks = [];
                 segments.forEach(seg => {
                     let assigned = -1;
                     for (let t = 0; t < tracks.length; t++) {
-                        if (tracks[t] < seg.startCol) {
-                            assigned = t;
-                            tracks[t] = seg.endCol;
-                            break;
-                        }
+                        if (tracks[t] < seg.startCol) { assigned = t; tracks[t] = seg.endCol; break; }
                     }
-                    if (assigned === -1) {
-                        assigned = tracks.length;
-                        tracks.push(seg.endCol);
-                    }
+                    if (assigned === -1) { assigned = tracks.length; tracks.push(seg.endCol); }
                     seg.track = assigned;
                 });
 
                 const bgCellsHtml = weekCells.map(cell => {
-                    if (!cell) return `<div class="bg-slate-50/40 rounded-xl border border-transparent"></div>`;
+                    if (!cell) return `<div class="bg-[#FAF7F2]/40 rounded-xl border border-transparent"></div>`;
                     const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === cell.day;
-                    const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="openEventModal(null, '${cell.dateStr}')"`;
-                    return `
-                        <div ${clickAttr}
-                            class="rounded-xl border p-1.5 sm:p-2 transition ${IS_PUBLIC_ONLY_MODE ? '' : 'cursor-pointer'} ${isToday ? 'bg-indigo-50/40 border-indigo-300 ring-1 ring-indigo-200' : 'bg-white border-slate-100 hover:border-slate-300'}">
-                            <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-600'}">${cell.day}</span>
-                        </div>
-                    `;
+                    return `<div onclick="openEventModal(null, '${cell.dateStr}')" class="rounded-xl border p-1.5 sm:p-2 transition cursor-pointer ${isToday ? 'bg-[#EDF5F1] border-[#3D7A64] ring-1 ring-[#C1DACF]' : 'bg-white border-[#EFEBE3] hover:border-[#C8B288]'}"><span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-[#2B463C] text-white' : 'text-[#5C5549]'}">${cell.day}</span></div>`;
                 }).join('');
 
                 const eventsOverlayHtml = segments.map(seg => {
                     const { ev, startCol, endCol, track, isActualStart, isActualEnd } = seg;
-                    const cat = CATEGORIES[ev.category] || CATEGORIES.dharma;
+                    const cat = state.categories[ev.category] || DEFAULT_CATEGORIES.dharma;
                     const span = endCol - startCol + 1;
                     const roundLeft = isActualStart ? 'rounded-l-lg' : 'rounded-l-none border-l-0';
                     const roundRight = isActualEnd ? 'rounded-r-lg' : 'rounded-r-none border-r-0';
-                    const internalBadge = ev.visibility === 'internal'
-                        ? `<span class="ml-auto text-[9px] px-1 rounded bg-white/70 border border-current/20 shrink-0">內</span>`
-                        : '';
-                    const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="event.stopPropagation(); openEventModal('${ev.id}')"`;
-                    return `
-                        <button ${clickAttr}
-                            style="grid-column: ${startCol + 1} / span ${span}; grid-row: ${track + 1};"
-                            class="pointer-events-auto text-left px-2 py-0.5 text-[11px] font-medium truncate border ${cat.bg} ${cat.text} ${cat.border} ${roundLeft} ${roundRight} hover:brightness-95 transition flex items-center gap-1 h-6 shadow-[0_1px_1px_rgba(0,0,0,0.03)]"
-                            title="${ev.title}${ev.displayRange ? ' (' + ev.displayRange + ')' : ''}">
-                            <span class="truncate">${ev.title}</span>
-                            ${internalBadge}
-                        </button>
-                    `;
+                    const internalBadge = ev.visibility === 'internal' ? `<span class="ml-auto text-[9px] px-1 rounded bg-white/70 border border-current/20 shrink-0">內</span>` : '';
+                    return `<button onclick="event.stopPropagation(); openEventModal('${ev.id}')" style="grid-column: ${startCol + 1} / span ${span}; grid-row: ${track + 1};" class="pointer-events-auto text-left px-2 py-0.5 text-[11px] font-medium truncate border ${cat.bg} ${cat.text} ${cat.border} ${roundLeft} ${roundRight} hover:brightness-95 transition flex items-center gap-1 h-6 shadow-[0_1px_1px_rgba(0,0,0,0.03)]" title="${ev.title}"><span class="truncate">${ev.title}</span>${internalBadge}</button>`;
                 }).join('');
 
                 const minRowHeight = Math.max(106, 36 + tracks.length * 28);
-
-                grid.innerHTML += `
-                    <div class="relative" style="min-height: ${minRowHeight}px;">
-                        <div class="grid grid-cols-7 gap-1 sm:gap-1.5 h-full min-h-[inherit]">
-                            ${bgCellsHtml}
-                        </div>
-                        <div class="pointer-events-none absolute inset-x-0 top-8 sm:top-9 px-0.5 sm:px-1 grid grid-cols-7 gap-x-0 gap-y-1">
-                            ${eventsOverlayHtml}
-                        </div>
-                    </div>
-                `;
+                grid.innerHTML += `<div class="relative" style="min-height: ${minRowHeight}px;"><div class="grid grid-cols-7 gap-1 sm:gap-1.5 h-full min-h-[inherit]">${bgCellsHtml}</div><div class="pointer-events-none absolute inset-x-0 top-8 sm:top-9 px-0.5 sm:px-1 grid grid-cols-7 gap-x-0 gap-y-1">${eventsOverlayHtml}</div></div>`;
             }
         }
 
@@ -1004,90 +1033,50 @@
             const badge = document.getElementById('eventCountBadge');
 
             const monthEvents = getFilteredEvents()
-                .filter(e => {
-                    if (e.date.startsWith(monthPrefix)) return true;
-                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
-                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
-                    return false;
-                })
+                .filter(e => e.date.startsWith(monthPrefix) || (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) || (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))))
                 .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
 
             badge.textContent = `${monthEvents.length} 筆`;
-
             if (monthEvents.length === 0) {
                 listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">本月尚無符合條件的行程</div>`;
                 return;
             }
-
             listEl.innerHTML = monthEvents.map(ev => {
-                const cat = CATEGORIES[ev.category] || CATEGORIES.dharma;
+                const cat = state.categories[ev.category] || DEFAULT_CATEGORIES.dharma;
                 const d = ev.date.split('-');
                 const dateLabel = ev.displayRange || `${Number(d[1])}/${Number(d[2])}`;
-                const clickAttr = IS_PUBLIC_ONLY_MODE ? '' : `onclick="openEventModal('${ev.id}')"`;
                 return `
-                    <div ${clickAttr} class="px-2 py-1.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-white hover:border-slate-200 transition ${IS_PUBLIC_ONLY_MODE ? '' : 'cursor-pointer'} flex items-start gap-2">
+                    <div onclick="openEventModal('${ev.id}')" class="px-2 py-1.5 rounded-xl border border-[#EFEBE3] bg-[#FAF7F2]/60 hover:bg-white hover:border-[#C8B288] transition cursor-pointer flex items-start gap-2">
                         <span class="w-2 h-2 rounded-full ${cat.dot} shrink-0 mt-1.5"></span>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-1">
-                                <p class="text-xs font-bold text-slate-800 truncate">${ev.title}</p>
+                                <p class="text-xs font-bold text-[#2C2A29] truncate">${ev.title}</p>
                                 ${ev.visibility === 'internal' ? '<span class="text-[9px] bg-amber-100 text-amber-700 px-1 rounded shrink-0">內</span>' : ''}
                             </div>
-                            <p class="text-[10px] text-slate-500 mt-0.5 truncate">${dateLabel}</p>
+                            <p class="text-[10px] text-[#78716C] mt-0.5 truncate">${dateLabel}</p>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function changeMonth(delta) {
-            state.currentDate.setMonth(state.currentDate.getMonth() + delta);
-            renderCalendar();
-            renderSidebarList();
-        }
-
-        function goToToday() {
-            state.currentDate = new Date();
-            renderCalendar();
-            renderSidebarList();
-        }
-
+        function changeMonth(delta) { state.currentDate.setMonth(state.currentDate.getMonth() + delta); renderCalendar(); renderSidebarList(); }
+        function goToToday() { state.currentDate = new Date(); renderCalendar(); renderSidebarList(); }
         function toggleSidebar() {
-            const sidebar = document.getElementById('leftSidebar');
-            const expandBtn = document.getElementById('expandSidebarBtn');
+            const sidebar = document.getElementById('leftSidebar'), expandBtn = document.getElementById('expandSidebarBtn');
             const isHidden = sidebar.classList.contains('hidden');
-
-            if (isHidden) {
-                sidebar.classList.remove('hidden');
-                sidebar.classList.add('flex');
-                expandBtn.classList.add('hidden');
-            } else {
-                sidebar.classList.add('hidden');
-                sidebar.classList.remove('flex');
-                expandBtn.classList.remove('hidden');
-            }
+            if (isHidden) { sidebar.classList.remove('hidden'); sidebar.classList.add('flex'); expandBtn.classList.add('hidden'); }
+            else { sidebar.classList.add('hidden'); sidebar.classList.remove('flex'); expandBtn.classList.remove('hidden'); }
             lucide.createIcons();
         }
-
-        function openModal(id) {
-            const el = document.getElementById(id);
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }
-        function handleBackdropClick(e, id) {
-            if (e.target.id === id) closeModal(id);
-        }
+        function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+        function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+        function handleBackdropClick(e, id) { if (e.target.id === id) closeModal(id); }
 
         function openEventModal(id = null, defaultDate = null) {
-            if (IS_PUBLIC_ONLY_MODE) return;
-            const form = document.getElementById('eventForm');
-            form.reset();
+            document.getElementById('eventForm').reset();
+            refreshCategorySelects();
             const delBtn = document.getElementById('deleteEventBtn');
-
             if (id) {
                 const ev = state.events.find(e => e.id === id);
                 if (!ev) return;
@@ -1096,7 +1085,7 @@
                 document.getElementById('eventTitle').value = ev.title;
                 document.getElementById('eventDate').value = ev.date;
                 document.getElementById('eventTime').value = ev.time || '';
-                document.getElementById('eventCategory').value = CATEGORIES[ev.category] ? ev.category : 'dharma';
+                document.getElementById('eventCategory').value = state.categories[ev.category] ? ev.category : 'dharma';
                 document.getElementById('eventEmoji').value = ev.emoji || '';
                 document.getElementById('eventNotes').value = ev.notes || '';
                 document.querySelector(`input[name="eventVisibility"][value="${ev.visibility || 'public'}"]`).checked = true;
@@ -1104,10 +1093,7 @@
             } else {
                 document.getElementById('eventModalTitle').textContent = '新增行程';
                 document.getElementById('eventId').value = '';
-                const y = state.currentDate.getFullYear();
-                const m = String(state.currentDate.getMonth() + 1).padStart(2, '0');
-                const d = String(new Date().getDate()).padStart(2, '0');
-                document.getElementById('eventDate').value = defaultDate || `${y}-${m}-${d}`;
+                document.getElementById('eventDate').value = defaultDate || `${state.currentDate.getFullYear()}-${String(state.currentDate.getMonth() + 1).padStart(2, '0')}-01`;
                 document.getElementById('eventCategory').value = state.activeCategory !== 'all' ? state.activeCategory : 'dharma';
                 delBtn.classList.add('hidden');
             }
@@ -1117,18 +1103,18 @@
         function saveEvent(e) {
             e.preventDefault();
             const id = document.getElementById('eventId').value;
-            const cat = document.getElementById('eventCategory').value;
+            const catId = document.getElementById('eventCategory').value;
+            const cat = state.categories[catId] || DEFAULT_CATEGORIES.dharma;
             const evData = {
                 id: id || String(Date.now()),
                 title: document.getElementById('eventTitle').value.trim(),
                 date: document.getElementById('eventDate').value,
                 time: document.getElementById('eventTime').value,
-                category: cat,
-                emoji: document.getElementById('eventEmoji').value.trim() || CATEGORIES[cat].emoji,
+                category: catId,
+                emoji: document.getElementById('eventEmoji').value.trim() || cat.emoji,
                 visibility: document.querySelector('input[name="eventVisibility"]:checked').value,
                 notes: document.getElementById('eventNotes').value.trim()
             };
-
             if (id) {
                 const idx = state.events.findIndex(item => item.id === id);
                 if (idx !== -1) state.events[idx] = evData;
@@ -1137,7 +1123,6 @@
                 state.events.push(evData);
                 showToast('已新增行程');
             }
-
             saveToStorage(true);
             closeModal('eventModal');
             renderCategoryFilters();
@@ -1157,53 +1142,31 @@
             showToast('已刪除行程');
         }
 
-        function openBulkModal() {
-            if (IS_PUBLIC_ONLY_MODE) return;
-            document.getElementById('bulkText').value = '';
-            openModal('bulkModal');
-        }
+        function openBulkModal() { refreshCategorySelects(); document.getElementById('bulkText').value = ''; openModal('bulkModal'); }
 
         function processBulkImport() {
             const rawText = document.getElementById('bulkText').value.trim();
-            if (!rawText) {
-                showToast('請先貼上條列式內容', true);
-                return;
-            }
-
+            if (!rawText) { showToast('請先貼上條列式內容', true); return; }
             let activeCat = document.getElementById('bulkDefaultCategory').value;
             let activeVis = document.getElementById('bulkDefaultVisibility').value;
             const currentYear = state.currentDate.getFullYear();
-
             const lines = rawText.split(/[\n\r]+/).map(l => l.trim()).filter(Boolean);
             let addedCount = 0;
 
             lines.forEach((line, idx) => {
-                // 遇到「上半年」或「下半年」時，重設回公開狀態，避免被上半年的「其他-不列出」影響
-                if (line === '上半年' || line === '下半年') {
-                    activeVis = document.getElementById('bulkDefaultVisibility').value;
-                    return;
-                }
-                if (line.includes('其他') && line.includes('不列出')) {
-                    activeVis = 'internal';
-                    return;
-                }
+                if (line === '上半年' || line === '下半年') { activeVis = document.getElementById('bulkDefaultVisibility').value; return; }
+                if (line.includes('其他') && line.includes('不列出')) { activeVis = 'internal'; return; }
                 if (line === '法會') { activeCat = 'dharma'; activeVis = 'public'; return; }
                 if (line === '活動') { activeCat = 'activity'; activeVis = 'public'; return; }
                 if (line === '護七') { activeCat = 'retreat'; activeVis = 'public'; return; }
                 if (line === '文教') { activeCat = 'culture'; activeVis = 'public'; return; }
 
                 let text = line.replace(/^[-•*·\s]+/, '').trim();
-                let category = activeCat;
-                let visibility = activeVis;
+                let category = activeCat, visibility = activeVis;
 
                 if (/\[(內部|私密)\]/.test(text)) { visibility = 'internal'; text = text.replace(/\[(內部|私密)\]/g, ''); }
                 if (/\[(公開|對外)\]/.test(text)) { visibility = 'public'; text = text.replace(/\[(公開|對外)\]/g, ''); }
-                if (/\[法會\]/.test(text)) { category = 'dharma'; text = text.replace(/\[法會\]/g, ''); }
-                else if (/\[活動\]/.test(text)) { category = 'activity'; text = text.replace(/\[活動\]/g, ''); }
-                else if (/\[護七\]/.test(text)) { category = 'retreat'; text = text.replace(/\[護七\]/g, ''); }
-                else if (/\[文教\]/.test(text)) { category = 'culture'; text = text.replace(/\[文教\]/g, ''); }
-                else if (activeVis === 'public') {
-                    // 智慧自動歸類（特別針對沒有小標題的「下半年」行程）
+                if (activeVis === 'public') {
                     if (/(法會|戒會|齋僧|團拜|掃塔|浴佛)/.test(text)) category = 'dharma';
                     else if (/(禪七|禪三|精進禪修|護七)/.test(text)) category = 'retreat';
                     else if (/(營|體驗營|典禮|頒證|餐敘)/.test(text)) category = 'activity';
@@ -1211,203 +1174,83 @@
                 }
 
                 const rangeMatch = text.match(/^((?:\d{2,4}\/)?\d{1,2}\/\d{1,2}(?:\([一二三四五六日]\))?(?:[～~\-、](?:\d{2,4}\/)?\d{1,2}\/\d{1,2}(?:\([一二三四五六日]\))?)*)\s*(.+)$/);
-                
-                let dateStr = `${currentYear}-${String(state.currentDate.getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`;
-                let endDateStr = '';
-                let datesList = [];
-                let displayRange = '';
-                let title = text;
+                let dateStr = `${currentYear}-01-01`, endDateStr = '', datesList = [], displayRange = '', title = text;
 
                 if (rangeMatch) {
                     displayRange = rangeMatch[1].trim();
                     title = rangeMatch[2].trim();
-
                     const allDateMatches = [...displayRange.matchAll(/(?:(\d{2,4})\/)?(\d{1,2})\/(\d{1,2})/g)];
                     if (allDateMatches.length > 0) {
                         let lastYear = allDateMatches[0][1] ? Number(allDateMatches[0][1]) : currentYear;
                         if (lastYear > 0 && lastYear < 200) lastYear += 1911;
-
                         const parsedDates = allDateMatches.map(m => {
                             let y = m[1] ? Number(m[1]) : lastYear;
                             if (y > 0 && y < 200) y += 1911;
                             lastYear = y;
-                            const mo = String(Number(m[2])).padStart(2, '0');
-                            const da = String(Number(m[3])).padStart(2, '0');
-                            return `${y}-${mo}-${da}`;
+                            return `${y}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')}`;
                         });
-
                         dateStr = parsedDates[0];
                         if (parsedDates.length >= 2) {
-                            if (/[～~\-]/.test(displayRange)) {
-                                endDateStr = parsedDates[parsedDates.length - 1];
-                            } else {
-                                datesList = parsedDates;
-                            }
+                            if (/[～~\-]/.test(displayRange)) endDateStr = parsedDates[parsedDates.length - 1];
+                            else datesList = parsedDates;
                         }
                     }
-                } else {
-                    const simpleMatch = text.match(/(?:(\d{2,4})[\/.\-年])?(\d{1,2})[\/.\-月](\d{1,2})日?/);
-                    if (simpleMatch) {
-                        let y = simpleMatch[1] ? Number(simpleMatch[1]) : currentYear;
-                        if (y > 0 && y < 200) y += 1911;
-                        const m = String(Number(simpleMatch[2])).padStart(2, '0');
-                        const d = String(Number(simpleMatch[3])).padStart(2, '0');
-                        dateStr = `${y}-${m}-${d}`;
-                        displayRange = `${Number(m)}/${Number(d)}`;
-                        title = text.replace(simpleMatch[0], '').trim();
-                    }
                 }
-
                 title = title.replace(/\d{1,2}:\d{2}/g, '').trim();
-
                 if (title) {
                     state.events.push({
-                        id: `${Date.now()}-${idx}`,
-                        title,
-                        date: dateStr,
-                        endDate: endDateStr || null,
-                        dates: datesList.length > 0 ? datesList : null,
-                        displayRange,
-                        time: '',
-                        category,
-                        emoji: CATEGORIES[category].emoji,
-                        visibility,
-                        notes: ''
+                        id: `${Date.now()}-${idx}`, title, date: dateStr, endDate: endDateStr || null,
+                        dates: datesList.length > 0 ? datesList : null, displayRange, time: '', category,
+                        emoji: (state.categories[category] || DEFAULT_CATEGORIES.dharma).emoji, visibility, notes: ''
                     });
                     addedCount++;
                 }
             });
 
             if (addedCount > 0) {
-                saveToStorage(true);
-                closeModal('bulkModal');
-                renderCategoryFilters();
-                renderCalendar();
-                renderSidebarList();
+                saveToStorage(true); closeModal('bulkModal'); renderCategoryFilters(); renderCalendar(); renderSidebarList();
                 showToast(`成功匯入 ${addedCount} 筆行程！`);
-            } else {
-                showToast('無法辨識有效行程', true);
-            }
+            } else { showToast('無法辨識有效行程', true); }
         }
 
-        // 海報產生器邏輯
-        let currentPosterTheme = 'zen';
-        let posterBgImage = '';
-        let selectedPosterEventIds = new Set();
-
+        // 海報產生器
+        let currentPosterTheme = 'zen', posterBgImage = '', selectedPosterEventIds = new Set();
         const POSTER_THEMES = {
             zen: { wrapper: 'bg-gradient-to-b from-amber-50 via-orange-50/40 to-amber-50 border-amber-200 text-stone-800', headerLine: 'border-amber-300', titleText: 'text-amber-900', subText: 'text-amber-700/80', cardBg: 'bg-white/85 border-amber-200/70', dateText: 'text-amber-800' },
             jade: { wrapper: 'bg-gradient-to-b from-emerald-50 via-teal-50/40 to-emerald-50 border-emerald-200 text-slate-800', headerLine: 'border-emerald-300', titleText: 'text-emerald-900', subText: 'text-emerald-700/80', cardBg: 'bg-white/85 border-emerald-200/70', dateText: 'text-emerald-800' },
             ink: { wrapper: 'bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 border-slate-700 text-slate-100', headerLine: 'border-amber-500/40', titleText: 'text-amber-300', subText: 'text-slate-400', cardBg: 'bg-slate-800/80 border-slate-700', dateText: 'text-amber-300/90' }
         };
-
         function getPosterScopeEvents() {
             const scope = document.getElementById('posterScope').value;
             let events = getFilteredEvents();
             if (scope === 'current_month') {
-                const year = state.currentDate.getFullYear();
-                const month = String(state.currentDate.getMonth() + 1).padStart(2, '0');
-                const monthPrefix = `${year}-${month}`;
-                events = events.filter(e => {
-                    if (e.date.startsWith(monthPrefix)) return true;
-                    if (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`) return true;
-                    if (e.dates && Array.isArray(e.dates) && e.dates.some(d => d.startsWith(monthPrefix))) return true;
-                    return false;
-                });
+                const monthPrefix = `${state.currentDate.getFullYear()}-${String(state.currentDate.getMonth() + 1).padStart(2, '0')}`;
+                events = events.filter(e => e.date.startsWith(monthPrefix) || (e.endDate && e.date <= `${monthPrefix}-31` && e.endDate >= `${monthPrefix}-01`));
             }
             return events.sort((a, b) => a.date.localeCompare(b.date));
         }
-
-        function initPosterEventSelection() {
-            const events = getPosterScopeEvents();
-            selectedPosterEventIds = new Set(events.map(e => e.id));
-            renderPosterEventSelector(events);
-            renderPosterPreview();
-        }
-
+        function initPosterEventSelection() { const events = getPosterScopeEvents(); selectedPosterEventIds = new Set(events.map(e => e.id)); renderPosterEventSelector(events); renderPosterPreview(); }
         function renderPosterEventSelector(events) {
             const selector = document.getElementById('posterEventSelector');
             if (!selector) return;
-            if (events.length === 0) {
-                selector.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">目前範圍無行程</div>`;
-                return;
-            }
-            selector.innerHTML = events.map(ev => {
-                const cat = CATEGORIES[ev.category] || CATEGORIES.dharma;
-                const checked = selectedPosterEventIds.has(ev.id) ? 'checked' : '';
-                return `
-                    <label class="flex items-center gap-2 text-xs py-1 px-1.5 rounded-lg hover:bg-white cursor-pointer">
-                        <input type="checkbox" ${checked} onchange="togglePosterEvent('${ev.id}', this.checked)" class="accent-amber-600 shrink-0">
-                        <span class="w-1.5 h-1.5 rounded-full ${cat.dot} shrink-0"></span>
-                        <span class="truncate text-slate-700">${ev.title}</span>
-                    </label>
-                `;
-            }).join('');
+            selector.innerHTML = events.length === 0 ? `<div class="text-[11px] text-slate-400 text-center py-2">目前範圍無行程</div>` :
+                events.map(ev => {
+                    const cat = state.categories[ev.category] || DEFAULT_CATEGORIES.dharma;
+                    return `<label class="flex items-center gap-2 text-xs py-1 px-1.5 rounded-lg hover:bg-white cursor-pointer"><input type="checkbox" ${selectedPosterEventIds.has(ev.id) ? 'checked' : ''} onchange="togglePosterEvent('${ev.id}', this.checked)" class="accent-amber-600 shrink-0"><span class="w-1.5 h-1.5 rounded-full ${cat.dot} shrink-0"></span><span class="truncate text-slate-700">${ev.title}</span></label>`;
+                }).join('');
         }
-
-        function togglePosterEvent(id, isChecked) {
-            if (isChecked) selectedPosterEventIds.add(id);
-            else selectedPosterEventIds.delete(id);
-            renderPosterPreview();
-        }
-
-        function toggleAllPosterEvents(selectAll) {
-            const events = getPosterScopeEvents();
-            if (selectAll) selectedPosterEventIds = new Set(events.map(e => e.id));
-            else selectedPosterEventIds.clear();
-            renderPosterEventSelector(events);
-            renderPosterPreview();
-        }
-
-        function handlePosterBgUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            compressImage(file, 900, 0.8, (compressedDataUrl) => {
-                posterBgImage = compressedDataUrl;
-                renderPosterPreview();
-            });
-        }
-
-        function clearPosterBg() {
-            posterBgImage = '';
-            document.getElementById('posterBgInput').value = '';
-            renderPosterPreview();
-        }
-
-        function openPosterModal() {
-            document.getElementById('posterTitleInput').value = state.style.title || '重要行事曆';
-            document.getElementById('posterFooterInput').value = `${state.style.title} · 歡迎轉發分享`;
-            initPosterEventSelection();
-            renderPosterGalleryPicker();
-            openModal('posterModal');
-        }
-
+        function togglePosterEvent(id, isChecked) { isChecked ? selectedPosterEventIds.add(id) : selectedPosterEventIds.delete(id); renderPosterPreview(); }
+        function toggleAllPosterEvents(selectAll) { const events = getPosterScopeEvents(); selectedPosterEventIds = selectAll ? new Set(events.map(e => e.id)) : new Set(); renderPosterEventSelector(events); renderPosterPreview(); }
+        function handlePosterBgUpload(e) { const file = e.target.files[0]; if (!file) return; compressImage(file, 900, 0.8, url => { posterBgImage = url; renderPosterPreview(); }); }
+        function clearPosterBg() { posterBgImage = ''; document.getElementById('posterBgInput').value = ''; renderPosterPreview(); }
+        function openPosterModal() { document.getElementById('posterTitleInput').value = state.style.title || '重要行事曆'; document.getElementById('posterFooterInput').value = `${state.style.title} · 歡迎轉發分享`; initPosterEventSelection(); renderPosterGalleryPicker(); openModal('posterModal'); }
         function renderPosterGalleryPicker() {
             const picker = document.getElementById('posterGalleryPicker');
             if (!picker) return;
-            if (!state.gallery || state.gallery.length === 0) {
-                picker.innerHTML = '';
-                return;
-            }
-            picker.innerHTML = state.gallery.map((src, idx) => `
-                <button type="button" onclick="selectPosterBgFromGallery(${idx})" class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 hover:border-amber-500 shrink-0 transition" title="套用為海報背景">
-                    <img src="${src}" class="w-full h-full object-cover">
-                </button>
-            `).join('');
+            picker.innerHTML = (!state.gallery || state.gallery.length === 0) ? '' : state.gallery.map((src, idx) => `<button type="button" onclick="selectPosterBgFromGallery(${idx})" class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 hover:border-amber-500 shrink-0 transition"><img src="${src}" class="w-full h-full object-cover"></button>`).join('');
         }
-
-        function selectPosterBgFromGallery(idx) {
-            if (!state.gallery[idx]) return;
-            posterBgImage = state.gallery[idx];
-            renderPosterPreview();
-            showToast('已套用圖庫圖片為海報背景');
-        }
-
-        function setPosterTheme(theme) {
-            currentPosterTheme = theme;
-            renderPosterPreview();
-        }
-
+        function selectPosterBgFromGallery(idx) { if (state.gallery[idx]) { posterBgImage = state.gallery[idx]; renderPosterPreview(); showToast('已套用圖庫圖片為海報背景'); } }
+        function setPosterTheme(theme) { currentPosterTheme = theme; renderPosterPreview(); }
         function renderPosterPreview() {
             const container = document.getElementById('posterCanvas');
             const title = document.getElementById('posterTitleInput').value.trim() || '重要行事曆';
@@ -1416,56 +1259,20 @@
             const fontStyle = document.getElementById('posterFont').value === 'serif' ? 'font-serif' : 'font-sans';
             const showEmoji = document.getElementById('posterShowEmoji').checked;
             const theme = POSTER_THEMES[currentPosterTheme];
-
             const events = getPosterScopeEvents().filter(e => selectedPosterEventIds.has(e.id));
 
             container.className = `relative overflow-hidden w-full max-w-[460px] rounded-3xl p-6 shadow-xl border transition-all duration-300 bg-cover bg-center ${fontStyle} ${theme.wrapper}`;
             container.style.backgroundImage = posterBgImage ? `url('${posterBgImage}')` : '';
 
-            const groupedHtml = Object.values(CATEGORIES).map(cat => {
+            const groupedHtml = Object.values(state.categories).map(cat => {
                 const catEvents = events.filter(e => e.category === cat.id);
                 if (catEvents.length === 0) return '';
-                const itemsHtml = catEvents.map(ev => `
-                    <div class="flex items-start gap-2.5 py-2 border-b last:border-b-0 border-current/10">
-                        <span class="text-xs font-bold whitespace-nowrap shrink-0 mt-0.5 ${theme.dateText}">${ev.displayRange || ev.date.slice(5).replace('-', '/')}</span>
-                        <span class="text-sm font-medium leading-snug">${ev.title}</span>
-                    </div>
-                `).join('');
-
-                return `
-                    <div class="rounded-2xl border p-3.5 backdrop-blur-sm ${theme.cardBg}">
-                        <div class="flex items-center gap-1.5 mb-1.5">
-                            ${showEmoji ? `<span class="text-base">${cat.emoji}</span>` : `<span class="w-2 h-2 rounded-full ${cat.dot}"></span>`}
-                            <h4 class="text-sm font-bold tracking-wide">${cat.label}</h4>
-                        </div>
-                        <div>${itemsHtml}</div>
-                    </div>
-                `;
+                return `<div class="rounded-2xl border p-3.5 backdrop-blur-sm ${theme.cardBg}"><div class="flex items-center gap-1.5 mb-1.5">${showEmoji ? `<span class="text-base">${cat.emoji}</span>` : `<span class="w-2 h-2 rounded-full ${cat.dot}"></span>`}<h4 class="text-sm font-bold tracking-wide">${cat.label}</h4></div><div>${catEvents.map(ev => `<div class="flex items-start gap-2.5 py-2 border-b last:border-b-0 border-current/10"><span class="text-xs font-bold whitespace-nowrap shrink-0 mt-0.5 ${theme.dateText}">${ev.displayRange || ev.date.slice(5).replace('-', '/')}</span><span class="text-sm font-medium leading-snug">${ev.title}</span></div>`).join('')}</div></div>`;
             }).join('');
 
-            const iconHtml = state.style.imageUrl
-                ? `<img src="${state.style.imageUrl}" class="w-12 h-12 rounded-2xl object-cover shadow-md border-2 border-white/80 mx-auto mb-2">`
-                : `<div class="text-3xl mb-1">${state.style.emoji}</div>`;
-
-            const overlayClass = posterBgImage ? (currentPosterTheme === 'ink' ? 'bg-slate-900/60' : 'bg-white/55') : '';
-
-            container.innerHTML = `
-                <div class="relative z-10 ${posterBgImage ? 'p-4 rounded-2xl ' + overlayClass : ''}">
-                    <div class="text-center pb-4 mb-4 border-b ${theme.headerLine}">
-                        ${iconHtml}
-                        <h2 class="text-2xl font-bold tracking-wider ${theme.titleText}">${title}</h2>
-                        <p class="text-xs mt-1 ${theme.subText}">${customSub || (state.viewMode === 'public' ? '對外公開活動總覽' : '內部完整行程總覽')}</p>
-                    </div>
-                    <div class="space-y-3">
-                        ${groupedHtml || `<div class="text-center py-8 text-sm opacity-60">請在左側勾選要放上來的行程</div>`}
-                    </div>
-                    <div class="mt-5 pt-3 border-t ${theme.headerLine} text-center text-[11px] ${theme.subText}">
-                        ${footerText}
-                    </div>
-                </div>
-            `;
+            const iconHtml = state.style.imageUrl ? `<img src="${state.style.imageUrl}" class="w-12 h-12 rounded-2xl object-cover shadow-md border-2 border-white/80 mx-auto mb-2">` : `<div class="text-3xl mb-1">${state.style.emoji}</div>`;
+            container.innerHTML = `<div class="relative z-10 ${posterBgImage ? 'p-4 rounded-2xl ' + (currentPosterTheme === 'ink' ? 'bg-slate-900/60' : 'bg-white/55') : ''}"><div class="text-center pb-4 mb-4 border-b ${theme.headerLine}">${iconHtml}<h2 class="text-2xl font-bold tracking-wider ${theme.titleText}">${title}</h2><p class="text-xs mt-1 ${theme.subText}">${customSub || (state.viewMode === 'public' ? '對外公開活動總覽' : '內部完整行程總覽')}</p></div><div class="space-y-3">${groupedHtml || `<div class="text-center py-8 text-sm opacity-60">請在左側勾選要放上來的行程</div>`}</div><div class="mt-5 pt-3 border-t ${theme.headerLine} text-center text-[11px] ${theme.subText}">${footerText}</div></div>`;
         }
-
         function downloadPosterImage() {
             const poster = document.getElementById('posterCanvas');
             showToast('正在產生海報圖片...');
@@ -1475,163 +1282,71 @@
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 showToast('海報已下載，可直接轉發至群組！');
-            }).catch(() => {
-                showToast('圖片產生失敗，您也可以直接截圖分享', true);
-            });
+            }).catch(() => showToast('圖片產生失敗，您也可以直接截圖分享', true));
         }
 
-        // 風格與專屬圖庫
+        // 風格與圖庫
         function openStyleModal() {
-            if (IS_PUBLIC_ONLY_MODE) return;
             document.getElementById('styleTitleInput').value = state.style.title;
             document.getElementById('styleEmojiInput').value = state.style.emoji;
             renderStyleGallery();
+            renderCustomCategoriesList();
             openModal('styleModal');
         }
-
         function compressImage(file, maxSize, quality, callback) {
             const reader = new FileReader();
-            reader.onload = function(evt) {
+            reader.onload = evt => {
                 const img = new Image();
-                img.onload = function() {
+                img.onload = () => {
                     const canvas = document.createElement('canvas');
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > height) {
-                        if (width > maxSize) {
-                            height = Math.round((height * maxSize) / width);
-                            width = maxSize;
-                        }
-                    } else {
-                        if (height > maxSize) {
-                            width = Math.round((width * maxSize) / height);
-                            height = maxSize;
-                        }
-                    }
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                    else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                     callback(canvas.toDataURL('image/jpeg', quality));
                 };
                 img.src = evt.target.result;
             };
             reader.readAsDataURL(file);
         }
-
         function handleGalleryUpload(e) {
             const files = Array.from(e.target.files || []);
             if (files.length === 0) return;
-            files.forEach(file => {
-                compressImage(file, 480, 0.78, (compressedDataUrl) => {
-                    state.gallery.push(compressedDataUrl);
-                    saveToStorage(false);
-                    renderStyleGallery();
-                    renderPosterGalleryPicker();
-                });
-            });
+            files.forEach(file => compressImage(file, 480, 0.78, url => { state.gallery.push(url); saveToStorage(false); renderStyleGallery(); renderPosterGalleryPicker(); }));
             e.target.value = '';
             showToast(`已壓縮並新增 ${files.length} 張圖片到圖庫！`);
         }
-
-        function clearAllGallery() {
-            if (!state.gallery || state.gallery.length === 0) {
-                showToast('圖庫目前已經是空的囉');
-                return;
-            }
-            state.gallery = [];
-            saveToStorage(false);
-            renderStyleGallery();
-            renderPosterGalleryPicker();
-            showToast('已清空所有圖庫圖片！');
-        }
-
+        function clearAllGallery() { state.gallery = []; saveToStorage(false); renderStyleGallery(); renderPosterGalleryPicker(); showToast('已清空所有圖庫圖片！'); }
         function renderStyleGallery() {
             const grid = document.getElementById('styleGalleryGrid');
             if (!grid) return;
-            if (!state.gallery || state.gallery.length === 0) {
-                grid.innerHTML = `<div class="col-span-4 text-center py-4 text-[11px] text-slate-400">尚未上傳圖庫圖片</div>`;
-                return;
-            }
-            grid.innerHTML = state.gallery.map((src, idx) => `
-                <div class="relative group aspect-square rounded-xl overflow-hidden border-2 ${state.style.imageUrl === src ? 'border-purple-500' : 'border-white'} shadow-sm bg-white">
-                    <img src="${src}" onclick="selectGalleryAsLogo(${idx})" class="w-full h-full object-cover cursor-pointer hover:opacity-90 transition" title="設為左上角 Logo">
-                    <button type="button" onclick="event.stopPropagation(); removeFromGallery(${idx})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-500/90 text-white text-[10px] opacity-0 group-hover:opacity-100 transition flex items-center justify-center" title="從圖庫刪除">✕</button>
-                </div>
-            `).join('');
+            grid.innerHTML = (!state.gallery || state.gallery.length === 0) ? `<div class="col-span-4 text-center py-4 text-[11px] text-slate-400">尚未上傳圖庫圖片</div>` :
+                state.gallery.map((src, idx) => `<div class="relative group aspect-square rounded-xl overflow-hidden border-2 ${state.style.imageUrl === src ? 'border-[#8C6D46]' : 'border-white'} shadow-sm bg-white"><img src="${src}" onclick="selectGalleryAsLogo(${idx})" class="w-full h-full object-cover cursor-pointer"><button type="button" onclick="event.stopPropagation(); removeFromGallery(${idx})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-500/90 text-white text-[10px] opacity-0 group-hover:opacity-100 transition flex items-center justify-center">✕</button></div>`).join('');
         }
-
-        function selectGalleryAsLogo(idx) {
-            if (!state.gallery[idx]) return;
-            state.style.imageUrl = state.gallery[idx];
-            saveToStorage(true);
-            applyStyleToUI();
-            renderStyleGallery();
-            showToast('已套用並同步至雲端');
-        }
-
-        function removeFromGallery(idx) {
-            state.gallery.splice(idx, 1);
-            saveToStorage(false);
-            renderStyleGallery();
-            renderPosterGalleryPicker();
-            showToast('已從圖庫移除');
-        }
-
-        function pickEmoji(emoji) {
-            document.getElementById('styleEmojiInput').value = emoji;
-        }
-
-        function handleImageUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            compressImage(file, 256, 0.85, (compressedDataUrl) => {
-                state.style.imageUrl = compressedDataUrl;
-                saveToStorage(true);
-                applyStyleToUI();
-                showToast('Logo 已更新並同步至雲端！');
-            });
-        }
-
-        function clearCustomImage() {
-            state.style.imageUrl = '';
-            document.getElementById('styleImageInput').value = '';
-            saveToStorage(true);
-            applyStyleToUI();
-            showToast('已移除自訂 Logo');
-        }
-
+        function selectGalleryAsLogo(idx) { if (state.gallery[idx]) { state.style.imageUrl = state.gallery[idx]; saveToStorage(true); applyStyleToUI(); renderStyleGallery(); showToast('已套用並同步至雲端'); } }
+        function removeFromGallery(idx) { state.gallery.splice(idx, 1); saveToStorage(false); renderStyleGallery(); renderPosterGalleryPicker(); showToast('已從圖庫移除'); }
+        function pickEmoji(emoji) { document.getElementById('styleEmojiInput').value = emoji; }
+        function handleImageUpload(e) { const file = e.target.files[0]; if (!file) return; compressImage(file, 256, 0.85, url => { state.style.imageUrl = url; saveToStorage(true); applyStyleToUI(); showToast('Logo 已更新並同步至雲端！'); }); }
+        function clearCustomImage() { state.style.imageUrl = ''; document.getElementById('styleImageInput').value = ''; saveToStorage(true); applyStyleToUI(); showToast('已移除自訂 Logo'); }
         function saveStyleSettings() {
             state.style.title = document.getElementById('styleTitleInput').value.trim() || '我的專屬行事曆';
             state.style.emoji = document.getElementById('styleEmojiInput').value.trim() || '🪷';
-            saveToStorage(true);
-            applyStyleToUI();
-            closeModal('styleModal');
-            showToast('風格設定已套用');
+            saveToStorage(true); applyStyleToUI(); closeModal('styleModal'); showToast('風格設定已套用並同步');
         }
-
         function applyStyleToUI() {
             document.getElementById('calendarTitle').textContent = state.style.title;
-            const emojiEl = document.getElementById('brandIconEmoji');
-            const imgEl = document.getElementById('brandIconImg');
-            if (state.style.imageUrl) {
-                imgEl.src = state.style.imageUrl;
-                imgEl.classList.remove('hidden');
-                emojiEl.classList.add('hidden');
-            } else {
-                emojiEl.textContent = state.style.emoji;
-                emojiEl.classList.remove('hidden');
-                imgEl.classList.add('hidden');
-            }
+            const emojiEl = document.getElementById('brandIconEmoji'), imgEl = document.getElementById('brandIconImg');
+            if (state.style.imageUrl) { imgEl.src = state.style.imageUrl; imgEl.classList.remove('hidden'); emojiEl.classList.add('hidden'); }
+            else { emojiEl.textContent = state.style.emoji; emojiEl.classList.remove('hidden'); imgEl.classList.add('hidden'); }
         }
-
         let toastTimer;
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
             document.getElementById('toastMessage').textContent = msg;
             toast.classList.remove('translate-y-20', 'opacity-0');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 2500);
+            toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
         }
     </script>
 </body>
