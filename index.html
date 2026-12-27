@@ -321,6 +321,11 @@
                         <option value="purple">紫藤雅韻</option>
                         <option value="teal">湖水青綠</option>
                         <option value="orange">暖陽橘紅</option>
+                        <option value="sakura">櫻花淺粉</option>
+                        <option value="sky">晴空蔚藍</option>
+                        <option value="moss">松霜橄欖</option>
+                        <option value="bronze">暖茶古銅</option>
+                        <option value="charcoal">煙燻墨灰</option>
                     </select>
                 </div>
                 <div class="flex items-center justify-between pt-2">
@@ -462,6 +467,11 @@
                                 <option value="purple">紫藤雅韻</option>
                                 <option value="teal">湖水青綠</option>
                                 <option value="orange">暖陽橘紅</option>
+                                <option value="sakura">櫻花淺粉</option>
+                                <option value="sky">晴空蔚藍</option>
+                                <option value="moss">松霜橄欖</option>
+                                <option value="bronze">暖茶古銅</option>
+                                <option value="charcoal">煙燻墨灰</option>
                             </select>
                             <button type="button" onclick="addCustomCategory()" class="px-3.5 py-1.5 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-xs font-bold shrink-0 transition">新增</button>
                         </div>
@@ -565,20 +575,20 @@
     </div>
 
     <script>
-        // 預設 Google Apps Script (/exec) 網址
-        const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzKz0F8KBIgATeRlCK0RZkbnaEbUDxgDRzpYr34OSE7SvM47pEAUTFkX29oq-EaBkM/exec';
-        const URL_PARAMS = new URLSearchParams(window.location.search);
-        const IS_PUBLIC_ONLY_MODE = URL_PARAMS.get('mode') === 'public';
-
-        // 顏色主題對照表（供自訂分類使用）
+        // 顏色主題對照表（擴充為 12 種典雅文教配色）
         const COLOR_PRESETS = {
-            gold:   { bg: 'bg-[#FBF3E4]', text: 'text-[#8C5E2A]', border: 'border-[#E8D2A6]', dot: 'bg-[#C28E4E]' },
-            jade:   { bg: 'bg-[#EDF5F1]', text: 'text-[#2B5B4A]', border: 'border-[#C1DACF]', dot: 'bg-[#3D7A64]' },
-            rose:   { bg: 'bg-[#F9EDED]', text: 'text-[#8F3F44]', border: 'border-[#E8C8CA]', dot: 'bg-[#B85C62]' },
-            slate:  { bg: 'bg-[#EEF1F5]', text: 'text-[#364968]', border: 'border-[#C8D3E3]', dot: 'bg-[#4E6991]' },
-            purple: { bg: 'bg-[#F3EEF7]', text: 'text-[#5C3D7A]', border: 'border-[#D9C7E8]', dot: 'bg-[#845EA8]' },
-            teal:   { bg: 'bg-[#EBF5F5]', text: 'text-[#265C5C]', border: 'border-[#BCE0E0]', dot: 'bg-[#3B8282]' },
-            orange: { bg: 'bg-[#FCF0E8]', text: 'text-[#964B28]', border: 'border-[#ECCBB8]', dot: 'bg-[#C96B3D]' }
+            gold:     { bg: 'bg-[#FBF3E4]', text: 'text-[#8C5E2A]', border: 'border-[#E8D2A6]', dot: 'bg-[#C28E4E]' },
+            jade:     { bg: 'bg-[#EDF5F1]', text: 'text-[#2B5B4A]', border: 'border-[#C1DACF]', dot: 'bg-[#3D7A64]' },
+            rose:     { bg: 'bg-[#F9EDED]', text: 'text-[#8F3F44]', border: 'border-[#E8C8CA]', dot: 'bg-[#B85C62]' },
+            slate:    { bg: 'bg-[#EEF1F5]', text: 'text-[#364968]', border: 'border-[#C8D3E3]', dot: 'bg-[#4E6991]' },
+            purple:   { bg: 'bg-[#F3EEF7]', text: 'text-[#5C3D7A]', border: 'border-[#D9C7E8]', dot: 'bg-[#845EA8]' },
+            teal:     { bg: 'bg-[#EBF5F5]', text: 'text-[#265C5C]', border: 'border-[#BCE0E0]', dot: 'bg-[#3B8282]' },
+            orange:   { bg: 'bg-[#FCF0E8]', text: 'text-[#964B28]', border: 'border-[#ECCBB8]', dot: 'bg-[#C96B3D]' },
+            sakura:   { bg: 'bg-[#FDF0F3]', text: 'text-[#9E425D]', border: 'border-[#F2CCD7]', dot: 'bg-[#CF6D8B]' },
+            sky:      { bg: 'bg-[#EDF5FA]', text: 'text-[#2C5C7C]', border: 'border-[#C2DCEB]', dot: 'bg-[#4A8BB5]' },
+            moss:     { bg: 'bg-[#F2F5EC]', text: 'text-[#4B5E2E]', border: 'border-[#D4DFC1]', dot: 'bg-[#6F874A]' },
+            bronze:   { bg: 'bg-[#F6F0EA]', text: 'text-[#6E4C31]', border: 'border-[#DFCBB8]', dot: 'bg-[#99704D]' },
+            charcoal: { bg: 'bg-[#F1F1F0]', text: 'text-[#40403E]', border: 'border-[#D4D4D1]', dot: 'bg-[#6B6B68]' }
         };
 
         // 預設五大分類（含「國定假日」）
@@ -720,6 +730,11 @@
                                 <option value="purple" ${cat.colorKey === 'purple' ? 'selected' : ''}>紫藤</option>
                                 <option value="teal" ${cat.colorKey === 'teal' ? 'selected' : ''}>青綠</option>
                                 <option value="orange" ${cat.colorKey === 'orange' ? 'selected' : ''}>橘紅</option>
+                                <option value="sakura" ${cat.colorKey === 'sakura' ? 'selected' : ''}>櫻粉</option>
+                                <option value="sky" ${cat.colorKey === 'sky' ? 'selected' : ''}>晴空</option>
+                                <option value="moss" ${cat.colorKey === 'moss' ? 'selected' : ''}>松霜</option>
+                                <option value="bronze" ${cat.colorKey === 'bronze' ? 'selected' : ''}>暖茶</option>
+                                <option value="charcoal" ${cat.colorKey === 'charcoal' ? 'selected' : ''}>煙灰</option>
                             </select>
                             ${isDefault ? `<span class="text-[10px] opacity-60">內建</span>` : `<button type="button" onclick="deleteCustomCategory('${cat.id}')" class="text-rose-600 hover:underline text-[11px] font-bold">刪除</button>`}
                         </div>
@@ -860,6 +875,10 @@
                 if (data && Array.isArray(data.events)) {
                     state.events = data.events;
                     ensureHolidaysPresent();
+                    if (data.categories && typeof data.categories === 'object') {
+                        state.categories = { ...DEFAULT_CATEGORIES, ...data.categories };
+                        refreshCategorySelects();
+                    }
                     if (data.style) {
                         state.style = { ...state.style, ...data.style };
                         applyStyleToUI();
@@ -884,6 +903,7 @@
             try {
                 const payload = JSON.stringify({
                     events: state.events,
+                    categories: state.categories,
                     style: { title: state.style.title, emoji: state.style.emoji, imageUrl: state.style.imageUrl || '' }
                 });
                 await fetch(state.cloudUrl, {
