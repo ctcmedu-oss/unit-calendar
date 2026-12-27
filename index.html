@@ -13,568 +13,11 @@
     <!-- 引入 html2canvas 支援海報一鍵下載圖片 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                        serif: ['Noto Serif TC', 'serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #d6cfc2; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #b8ae9c; }
-        .glass-header {
-            background: rgba(252, 250, 246, 0.88);
-            backdrop-filter: blur(14px);
-        }
-    </style>
-</head>
-<body class="bg-[#F8F5F0] text-[#2C2A29] antialiased min-h-screen flex flex-col">
+        // 預設 Google Apps Script (/exec) 網址
+        const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzKz0F8KBIgATeRlCK0RZkbnaEbUDxgDRzpYr34OSE7SvM47pEAUTFkX29oq-EaBkM/exec';
+        // 後台管理版，固定為 false（允許完整管理操作）
+        const IS_PUBLIC_ONLY_MODE = false;
 
-    <!-- 頂部導覽列 -->
-    <header class="glass-header sticky top-0 z-30 border-b border-[#E5DEC9] px-4 sm:px-6 py-3.5 shadow-[0_2px_12px_rgba(44,42,41,0.03)]">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <!-- 左側：個人風格標題與頭像 -->
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                <div class="flex items-center gap-3.5">
-                    <button id="brandIconBtn" onclick="openStyleModal()" class="relative group w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2B463C] to-[#1E332B] flex items-center justify-center text-[#E8D5B5] shadow-md overflow-hidden border border-[#C8B288]/50 transition transform hover:scale-105" title="點擊更換專屬圖案">
-                        <span id="brandIconEmoji" class="text-2xl">🪷</span>
-                        <img id="brandIconImg" src="" alt="Brand Icon" class="hidden w-full h-full object-cover">
-                        <div class="admin-only absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                            <i data-lucide="camera" class="w-4 h-4 text-white"></i>
-                        </div>
-                    </button>
-                    <div>
-                        <h1 id="calendarTitle" class="font-serif text-lg sm:text-xl font-bold text-[#1F332B] tracking-wide cursor-pointer hover:text-[#8C6D46] transition" onclick="openStyleModal()">我的專屬行事曆</h1>
-                        <p class="text-xs text-[#78716C] flex items-center gap-1.5 mt-0.5">
-                            <span>後台管理模式</span>
-                            <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-[#EFEBE3] text-[#78716C]">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#A8A29E]"></span>本機模式
-                            </span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- 手機版快速新增按鈕 -->
-                <button onclick="openEventModal()" class="admin-only sm:hidden p-2.5 bg-[#2B463C] text-[#F8F5F0] rounded-xl shadow-sm active:scale-95">
-                    <i data-lucide="plus" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- 右側：操作按鈕與公開/內部切換 -->
-            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
-                <div class="admin-only bg-[#EFEBE3] p-1 rounded-xl flex items-center text-xs sm:text-sm font-medium border border-[#E5DEC9]">
-                    <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2C2A29] shadow-sm">
-                        <i data-lucide="lock" class="w-3.5 h-3.5 text-[#A67C52]"></i>
-                        <span>內部完整檢視</span>
-                    </button>
-                    <button id="viewModePublic" onclick="setViewMode('public')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]">
-                        <i data-lucide="globe" class="w-3.5 h-3.5 text-[#3B6E5C]"></i>
-                        <span>對外公開預覽</span>
-                    </button>
-                </div>
-
-                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-[#F2F6F4] border border-[#C9DBD2] text-[#2B5446] hover:bg-[#E6EFEA] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月行程文字，直接貼到 LINE 群組">
-                    <i data-lucide="copy" class="w-4 h-4 text-[#3B6E5C]"></i>
-                    <span class="hidden md:inline">複製公告</span>
-                </button>
-
-                <button onclick="openCloudModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="cloud" class="w-4 h-4 text-[#6B7E8A]"></i>
-                    <span class="hidden md:inline">雲端同步</span>
-                </button>
-
-                <button onclick="openStyleModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="palette" class="w-4 h-4 text-[#8C6D46]"></i>
-                    <span class="hidden md:inline">風格與分類</span>
-                </button>
-
-                <button onclick="openPosterModal()" class="px-3 py-2 bg-[#F9F3E8] border border-[#E4D1B1] text-[#7A5931] hover:bg-[#F2E7D3] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="image" class="w-4 h-4 text-[#9A7240]"></i>
-                    <span>製作轉發海報</span>
-                </button>
-
-                <button onclick="openBulkModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#2B463C] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="list-plus" class="w-4 h-4 text-[#2B463C]"></i>
-                    <span>條列式匯入</span>
-                </button>
-
-                <button onclick="openEventModal()" class="admin-only hidden sm:flex px-4 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-[#F8F5F0] rounded-xl text-sm font-medium transition items-center gap-1.5 shadow-md active:scale-95">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>新增行程</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- 主內容區 -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col md:flex-row items-start gap-4 transition-all duration-300">
-        
-        <!-- 左側展開欄位 -->
-        <aside id="leftSidebar" class="w-full md:w-48 flex flex-col gap-2.5 shrink-0 md:sticky md:top-20 transition-all duration-300">
-            
-            <div id="publicBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-emerald-800 text-xs shadow-sm">
-                <div class="flex items-start gap-2">
-                    <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
-                    <div>
-                        <p class="font-bold">目前為「對外公開檢視」</p>
-                        <p class="text-[11px] text-emerald-700/90 mt-0.5">已自動隱藏所有「僅內部可看」的行程。</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 分類篩選卡片 -->
-            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9]">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-xs font-bold text-[#2C2A29] flex items-center gap-1">分類</h2>
-                    <div class="flex items-center gap-1.5">
-                        <button id="btnShowAll" onclick="setCategoryFilter('all')" class="text-[11px] font-medium text-[#2B463C] hover:underline transition">全部</button>
-                        <button onclick="toggleSidebar()" class="hidden md:flex p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="收合側欄（滿版行事曆）">
-                            <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                </div>
-                <div id="categoryFilters" class="grid grid-cols-2 gap-1.5"></div>
-            </div>
-
-            <!-- 近期/當日行程清單 -->
-            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9] flex-1 flex flex-col">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-xs font-bold text-[#2C2A29]">
-                        <span id="sidebarListTitle">本月細項</span>
-                    </h2>
-                    <span id="eventCountBadge" class="text-[10px] bg-[#EFEBE3] text-[#5C5549] px-1.5 py-0.5 rounded-full font-medium">0 筆</span>
-                </div>
-                <div id="upcomingEventsList" class="space-y-1.5 overflow-y-auto md:max-h-[calc(100vh-300px)] min-h-[160px] pr-0.5"></div>
-            </div>
-        </aside>
-
-        <!-- 右側主區域：月曆檢視 -->
-        <section class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-4 sm:p-6 flex flex-col min-w-0">
-            <div class="flex items-center justify-between mb-5">
-                <div class="flex items-center gap-2.5 sm:gap-3">
-                    <button id="expandSidebarBtn" onclick="toggleSidebar()" class="hidden p-2 bg-[#EFEBE3] hover:bg-[#E5DEC9] text-[#2C2A29] rounded-xl transition flex items-center gap-1.5 text-xs font-medium" title="展開左側分類與細項">
-                        <i data-lucide="panel-left-open" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">分類與細項</span>
-                    </button>
-                    <h2 id="currentMonthYear" class="font-serif text-xl sm:text-2xl font-bold text-[#1F332B] tracking-tight">2027年 1月</h2>
-                    <button onclick="goToToday()" class="px-2.5 py-1 text-xs font-medium bg-[#EFEBE3] hover:bg-[#E5DEC9] text-[#5C5549] rounded-lg transition">回到今天</button>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="changeMonth(-1)" class="p-2 hover:bg-[#FAF7F2] rounded-xl text-[#5C5549] transition" title="上個月">
-                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                    </button>
-                    <button onclick="changeMonth(1)" class="p-2 hover:bg-[#FAF7F2] rounded-xl text-[#5C5549] transition" title="下個月">
-                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-xs font-bold text-[#8C8273] uppercase tracking-wider">
-                <div class="text-[#B85C62]">日</div>
-                <div>一</div>
-                <div>二</div>
-                <div>三</div>
-                <div>四</div>
-                <div>五</div>
-                <div class="text-[#4E6991]">六</div>
-            </div>
-
-            <div id="calendarGrid" class="flex flex-col gap-1 sm:gap-1.5 flex-1"></div>
-        </section>
-    </main>
-
-    <!-- 提示訊息框 (Toast) -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#2C2A29] text-[#F8F5F0] px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium pointer-events-none">
-        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastMessage">已儲存</span>
-    </div>
-
-    <!-- Modal 0: 雲端同步設定 -->
-    <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'cloudModal')">
-        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-sky-50/60">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="cloud" class="w-5 h-5 text-sky-600"></i>
-                    <h3 class="text-lg font-bold text-slate-800">雲端同步設定</h3>
-                </div>
-                <button onclick="closeModal('cloudModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-4">
-                <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-3 text-xs text-sky-800 space-y-1">
-                    <p class="font-bold">💡 提示：</p>
-                    <p>已內建您的 Google Apps Script 網址（結尾為 <b>/exec</b>），所有同事打開網頁都會自動連線！</p>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Google Apps Script 網址 (/exec)</label>
-                    <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 outline-none text-xs transition">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="syncFromCloud(true)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
-                        <span>從雲端讀取</span>
-                    </button>
-                    <button type="button" onclick="syncToCloud(true)" class="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-                        <span>立即上傳雲端</span>
-                    </button>
-                </div>
-                <div class="pt-3 border-t border-slate-100 space-y-2">
-                    <p class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                        <i data-lucide="link" class="w-3.5 h-3.5 text-indigo-500"></i>
-                        <span>前台 / 後台專屬網址</span>
-                    </p>
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1 min-w-0 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
-                            <p class="text-[10px] font-bold text-emerald-700">🌐 前台公開網址（僅供觀看）</p>
-                            <p id="publicShareUrlText" class="text-[10px] text-emerald-800/80 truncate"></p>
-                        </div>
-                        <button type="button" onclick="copyShareUrl('public')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0 transition">複製</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <div class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                            <p class="text-[10px] font-bold text-slate-600">🔒 後台管理網址（管理員專用）</p>
-                            <p id="adminShareUrlText" class="text-[10px] text-slate-500 truncate"></p>
-                        </div>
-                        <button type="button" onclick="copyShareUrl('admin')" class="px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">複製</button>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <button type="button" onclick="clearCloudUrl()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-medium transition">解除連結</button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeModal('cloudModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                        <button type="button" onclick="saveCloudUrl()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-medium shadow-md shadow-sky-200 transition">儲存網址</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal 1: 新增/編輯單筆行程 -->
-    <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'eventModal')">
-        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-                <h3 id="eventModalTitle" class="text-lg font-bold text-slate-800">新增行程</h3>
-                <button onclick="closeModal('eventModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form id="eventForm" onsubmit="saveEvent(event)" class="p-6 space-y-4">
-                <input type="hidden" id="eventId">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">行程標題 *</label>
-                    <input type="text" id="eventTitle" required placeholder="例如：藥師法會、志工培訓..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">日期 *</label>
-                        <input type="date" id="eventDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">時間 (選填)</label>
-                        <input type="time" id="eventTime" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">分類</label>
-                        <select id="eventCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm bg-white transition"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">貼紙圖案</label>
-                        <input type="text" id="eventEmoji" maxlength="2" placeholder="🙏" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm text-center transition">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示權限</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:bg-slate-50 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50 transition">
-                            <input type="radio" name="eventVisibility" value="public" checked class="accent-emerald-600">
-                            <span class="text-xs font-medium text-slate-700">🌐 對外公開顯示</span>
-                        </label>
-                        <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:bg-slate-50 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/50 transition">
-                            <input type="radio" name="eventVisibility" value="internal" class="accent-amber-600">
-                            <span class="text-xs font-medium text-slate-700">🔒 僅內部可看</span>
-                        </label>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">備註 (選填)</label>
-                    <textarea id="eventNotes" rows="2" placeholder="地點、注意事項..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm resize-none transition"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">單筆活動專屬顏色 (選填)</label>
-                    <select id="eventColorKey" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm bg-white transition">
-                        <option value="">跟隨分類預設顏色</option>
-                        <option value="gold">鎏金琥珀</option>
-                        <option value="jade">墨綠青玉</option>
-                        <option value="rose">胭脂玫紅</option>
-                        <option value="slate">黛青靛藍</option>
-                        <option value="purple">紫藤雅韻</option>
-                        <option value="teal">湖水青綠</option>
-                        <option value="orange">暖陽橘紅</option>
-                        <option value="sakura">櫻花淺粉</option>
-                        <option value="sky">晴空蔚藍</option>
-                        <option value="moss">松霜橄欖</option>
-                        <option value="bronze">暖茶古銅</option>
-                        <option value="charcoal">煙燻墨灰</option>
-                    </select>
-                </div>
-                <div class="flex items-center justify-between pt-2">
-                    <button type="button" id="deleteEventBtn" onclick="deleteCurrentEvent()" class="hidden px-3.5 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-sm font-medium transition">刪除</button>
-                    <div class="flex items-center gap-2 ml-auto">
-                        <button type="button" onclick="closeModal('eventModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                        <button type="submit" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition">儲存行程</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal 2: 條列式批次匯入 -->
-    <div id="bulkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'bulkModal')">
-        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-100">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F8F5F0]">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="list-plus" class="w-5 h-5 text-[#2B463C]"></i>
-                    <h3 class="text-lg font-bold text-slate-800">條列式批次匯入</h3>
-                </div>
-                <button onclick="closeModal('bulkModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-4">
-                <div class="bg-[#FAF7F2] border border-[#E5DEC9] rounded-2xl p-3.5 text-xs text-[#5C5549] space-y-1">
-                    <p class="font-bold text-[#2C2A29]">📌 智慧匯入說明（支援 Word 行事曆格式）：</p>
-                    <p>• 自動辨識 <b>民國年</b>（如 115/12/31、116/01/15）與跨日區間</p>
-                    <p>• 遇到 <b>法會 / 活動 / 護七 / 文教</b> 標題會自動歸類</p>
-                    <p>• 遇到 <b>其他-不列出</b> 會自動設為「僅內部可看」；遇到 <b>下半年</b> 會自動重設回公開</p>
-                </div>
-                <div>
-                    <textarea id="bulkText" rows="7" placeholder="直接把整份行事曆內容複製貼上在這裡即可..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm leading-relaxed transition"></textarea>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">預設分類</label>
-                        <select id="bulkDefaultCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#2B463C]"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">預設權限</label>
-                        <select id="bulkDefaultVisibility" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-[#2B463C]">
-                            <option value="public">🌐 對外公開顯示</option>
-                            <option value="internal">🔒 僅內部可看</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                    <button type="button" onclick="processBulkImport()" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        <span>一鍵解析並匯入</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal 3: 風格、圖庫與「自訂分類與顏色」 -->
-    <div id="styleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'styleModal')">
-        <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#FAF7F2] shrink-0">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="palette" class="w-5 h-5 text-[#8C6D46]"></i>
-                    <h3 class="text-lg font-bold text-[#2C2A29]">風格、圖庫與分類管理</h3>
-                </div>
-                <button onclick="closeModal('styleModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-5 overflow-y-auto flex-1">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">行事曆標題</label>
-                    <input type="text" id="styleTitleInput" placeholder="我的專屬行事曆" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#8C6D46] outline-none text-sm transition">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">代表圖案 (Emoji)</label>
-                    <input type="text" id="styleEmojiInput" maxlength="2" placeholder="🪷" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#8C6D46] outline-none text-sm text-center transition mb-2">
-                    <div class="flex flex-wrap gap-1.5 justify-center">
-                        <button type="button" onclick="pickEmoji('🪷')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🪷</button>
-                        <button type="button" onclick="pickEmoji('🙏')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🙏</button>
-                        <button type="button" onclick="pickEmoji('✨')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">✨</button>
-                        <button type="button" onclick="pickEmoji('🌸')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🌸</button>
-                        <button type="button" onclick="pickEmoji('📚')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">📚</button>
-                        <button type="button" onclick="pickEmoji('🗓️')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🗓️</button>
-                        <button type="button" onclick="pickEmoji('🎉')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🎉</button>
-                        <button type="button" onclick="pickEmoji('🌿')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#F2E7D3] text-lg transition">🌿</button>
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">或上傳專屬圖片 / Logo</label>
-                    <div class="flex items-center gap-2">
-                        <input type="file" id="styleImageInput" accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#F2E7D3] file:text-[#7A5931] hover:file:bg-[#E8D5B5] cursor-pointer">
-                        <button type="button" onclick="clearCustomImage()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl shrink-0 transition">移除圖片</button>
-                    </div>
-                </div>
-
-                <!-- 我的專屬圖庫 -->
-                <div class="pt-3 border-t border-slate-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <i data-lucide="images" class="w-3.5 h-3.5 text-[#8C6D46]"></i>
-                            <span>我的專屬圖庫（可存多張）</span>
-                        </label>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="clearAllGallery()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-[11px] font-medium transition">清空圖庫</button>
-                            <label class="cursor-pointer px-2.5 py-1 bg-[#F2E7D3] hover:bg-[#E8D5B5] text-[#7A5931] rounded-lg text-[11px] font-bold transition">
-                                + 上傳至圖庫
-                                <input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden">
-                            </label>
-                        </div>
-                    </div>
-                    <div id="styleGalleryGrid" class="grid grid-cols-4 gap-2 max-h-28 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-100"></div>
-                </div>
-
-                <!-- 自訂分類選項與顏色管理 -->
-                <div class="pt-4 border-t border-[#E5DEC9]">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-xs font-bold text-[#2C2A29] flex items-center gap-1.5">
-                            <i data-lucide="tags" class="w-3.5 h-3.5 text-[#2B463C]"></i>
-                            <span>分類選項與顏色管理</span>
-                        </label>
-                    </div>
-                    <div id="customCategoriesList" class="space-y-1.5 mb-3"></div>
-                    <!-- 新增分類表單 -->
-                    <div class="bg-[#FAF7F2] border border-[#E5DEC9] rounded-2xl p-3 space-y-2">
-                        <p class="text-[11px] font-bold text-[#5C5549]">+ 新增自訂分類</p>
-                        <div class="grid grid-cols-3 gap-2">
-                            <input type="text" id="newCatLabel" placeholder="名稱(如:講座)" class="col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#2B463C] bg-white">
-                            <input type="text" id="newCatEmoji" maxlength="2" placeholder="圖示 📌" class="px-2 py-1.5 rounded-xl border border-slate-200 text-xs text-center outline-none focus:border-[#2B463C] bg-white">
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <select id="newCatColor" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
-                                <option value="gold">鎏金琥珀</option>
-                                <option value="jade">墨綠青玉</option>
-                                <option value="rose">胭脂玫紅</option>
-                                <option value="slate">黛青靛藍</option>
-                                <option value="purple">紫藤雅韻</option>
-                                <option value="teal">湖水青綠</option>
-                                <option value="orange">暖陽橘紅</option>
-                                <option value="sakura">櫻花淺粉</option>
-                                <option value="sky">晴空蔚藍</option>
-                                <option value="moss">松霜橄欖</option>
-                                <option value="bronze">暖茶古銅</option>
-                                <option value="charcoal">煙燻墨灰</option>
-                            </select>
-                            <button type="button" onclick="addCustomCategory()" class="px-3.5 py-1.5 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-xs font-bold shrink-0 transition">新增</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('styleModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
-                    <button type="button" onclick="saveStyleSettings()" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition">套用並同步</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal 4: 群組轉發海報產生器 -->
-    <div id="posterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'posterModal')">
-        <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[92vh] shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-[#F9F3E8] shrink-0">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="image" class="w-5 h-5 text-[#9A7240]"></i>
-                    <h3 class="text-lg font-bold text-slate-800">製作群組轉發海報</h3>
-                </div>
-                <button onclick="closeModal('posterModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="flex-1 overflow-y-auto p-6 flex flex-col lg:flex-row gap-6 bg-slate-100/70">
-                <div class="w-full lg:w-64 shrink-0 space-y-4">
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報主標題</label>
-                            <input type="text" id="posterTitleInput" value="一一六年度重要行事曆" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報副標題</label>
-                            <input type="text" id="posterSubtitleInput" value="" placeholder="留白則自動顯示公開/內部" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">頁尾文字</label>
-                            <input type="text" id="posterFooterInput" value="" placeholder="例如：歡迎轉發分享" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:border-amber-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示範圍</label>
-                            <select id="posterScope" onchange="initPosterEventSelection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-                                <option value="all_visible">所有已篩選行程</option>
-                                <option value="current_month">僅目前檢視月份</option>
-                            </select>
-                        </div>
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold text-slate-600">挑選要放上的行程</label>
-                                <div class="flex items-center gap-2 text-[11px]">
-                                    <button type="button" onclick="toggleAllPosterEvents(true)" class="text-amber-700 hover:underline font-medium">全選</button>
-                                    <button type="button" onclick="toggleAllPosterEvents(false)" class="text-slate-400 hover:underline">全不選</button>
-                                </div>
-                            </div>
-                            <div id="posterEventSelector" class="max-h-40 overflow-y-auto space-y-1 pr-1 border border-slate-100 rounded-xl p-2 bg-slate-50/60"></div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">字體風格與圖案</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <select id="posterFont" onchange="renderPosterPreview()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
-                                    <option value="sans">現代黑體</option>
-                                    <option value="serif">典雅明體</option>
-                                </select>
-                                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
-                                    <input type="checkbox" id="posterShowEmoji" checked onchange="renderPosterPreview()" class="accent-amber-600">
-                                    <span>顯示分類圖示</span>
-                                </label>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">自訂背景圖片 (選填)</label>
-                            <div class="flex items-center gap-1.5 mb-1.5">
-                                <input type="file" id="posterBgInput" accept="image/*" onchange="handlePosterBgUpload(event)" class="block w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer">
-                                <button type="button" onclick="clearPosterBg()" class="px-2 py-1 text-[11px] text-rose-600 hover:bg-rose-50 rounded-lg shrink-0">移除</button>
-                            </div>
-                            <div id="posterGalleryPicker" class="flex gap-1.5 overflow-x-auto pb-1"></div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報配色風格</label>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button type="button" onclick="setPosterTheme('zen')" class="py-2 rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-orange-100 text-amber-900 text-xs font-bold hover:brightness-95 transition">禪意金</button>
-                                <button type="button" onclick="setPosterTheme('jade')" class="py-2 rounded-xl border border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-900 text-xs font-bold hover:brightness-95 transition">清涼綠</button>
-                                <button type="button" onclick="setPosterTheme('ink')" class="py-2 rounded-xl border border-slate-600 bg-gradient-to-br from-slate-800 to-slate-900 text-amber-200 text-xs font-bold hover:brightness-110 transition">水墨雅</button>
-                            </div>
-                        </div>
-                        <button type="button" onclick="downloadPosterImage()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-md shadow-amber-200 transition flex items-center justify-center gap-1.5">
-                            <i data-lucide="download" class="w-4 h-4"></i>
-                            <span>下載成圖片 (PNG)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex-1 flex justify-center items-start">
-                    <div id="posterCanvas" class="relative overflow-hidden w-full max-w-[460px] rounded-3xl p-6 shadow-xl border transition-all duration-300 bg-cover bg-center"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
         // 顏色主題對照表（擴充為 12 種典雅文教配色）
         const COLOR_PRESETS = {
             gold:     { bg: 'bg-[#FBF3E4]', text: 'text-[#8C5E2A]', border: 'border-[#E8D2A6]', dot: 'bg-[#C28E4E]' },
@@ -1419,5 +862,502 @@
             toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
         }
     </script>
+</head>
+<body class="bg-[#F8F5F0] text-[#2C2A29] antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-[#FCFAF6]/90 backdrop-blur-md sticky top-0 z-30 border-b border-[#E5DEC9] px-4 sm:px-6 py-3.5 shadow-[0_2px_12px_rgba(44,42,41,0.03)]">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- 左側：個人風格標題與頭像 -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-3.5">
+                    <button id="brandIconBtn" onclick="openStyleModal()" class="relative group w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2B463C] to-[#1E332B] flex items-center justify-center text-[#E8D5B5] shadow-md overflow-hidden border border-[#C8B288]/50 transition transform hover:scale-105" title="點擊更換專屬圖案">
+                        <span id="brandIconEmoji" class="text-2xl">🪷</span>
+                        <img id="brandIconImg" src="" alt="Brand Icon" class="hidden w-full h-full object-cover">
+                        <div class="admin-only absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                            <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                        </div>
+                    </button>
+                    <div>
+                        <h1 id="calendarTitle" class="font-serif text-lg sm:text-xl font-bold text-[#1F332B] tracking-wide cursor-pointer hover:text-[#8C6D46] transition" onclick="openStyleModal()">我的專屬行事曆</h1>
+                        <p class="text-xs text-[#78716C] flex items-center gap-1.5 mt-0.5">
+                            <span>後台管理版</span>
+                            <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-[#EFEBE3] text-[#78716C]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#A8A29E]"></span>本機模式
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <button onclick="openEventModal()" class="admin-only sm:hidden p-2.5 bg-[#2B463C] text-[#F8F5F0] rounded-xl shadow-sm active:scale-95">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 右側：操作按鈕與公開/內部切換 -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
+                <div class="admin-only bg-[#EFEBE3] p-1 rounded-xl flex items-center text-xs sm:text-sm font-medium border border-[#E5DEC9]">
+                    <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2C2A29] shadow-sm">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-[#A67C52]"></i>
+                        <span>內部完整檢視</span>
+                    </button>
+                    <button id="viewModePublic" onclick="setViewMode('public')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-[#3B6E5C]"></i>
+                        <span>對外公開預覽</span>
+                    </button>
+                </div>
+
+                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-[#F2F6F4] border border-[#C9DBD2] text-[#2B5446] hover:bg-[#E6EFEA] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月行程文字，直接貼到 LINE 群組">
+                    <i data-lucide="copy" class="w-4 h-4 text-[#3B6E5C]"></i>
+                    <span class="hidden md:inline">複製公告</span>
+                </button>
+
+                <button onclick="openCloudModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="cloud" class="w-4 h-4 text-[#6B7E8A]"></i>
+                    <span class="hidden md:inline">雲端同步</span>
+                </button>
+
+                <button onclick="openStyleModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="palette" class="w-4 h-4 text-[#8C6D46]"></i>
+                    <span class="hidden md:inline">風格與分類</span>
+                </button>
+
+                <button onclick="openPosterModal()" class="px-3 py-2 bg-[#F9F3E8] border border-[#E4D1B1] text-[#7A5931] hover:bg-[#F2E7D3] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="image" class="w-4 h-4 text-[#9A7240]"></i>
+                    <span>製作轉發海報</span>
+                </button>
+
+                <button onclick="openBulkModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#2B463C] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="list-plus" class="w-4 h-4 text-[#2B463C]"></i>
+                    <span>條列式匯入</span>
+                </button>
+
+                <button onclick="openEventModal()" class="admin-only hidden sm:flex px-4 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-[#F8F5F0] rounded-xl text-sm font-medium transition items-center gap-1.5 shadow-md active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>新增行程</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col md:flex-row items-start gap-4 transition-all duration-300">
+        <!-- 左側展開欄位 -->
+        <aside id="leftSidebar" class="w-full md:w-52 flex flex-col gap-2.5 shrink-0 md:sticky md:top-20 transition-all duration-300">
+            <div id="publicBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-emerald-800 text-xs shadow-sm">
+                <div class="flex items-start gap-2">
+                    <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold">目前為「對外公開預覽」</p>
+                        <p class="text-[11px] text-emerald-700/90 mt-0.5">已自動隱藏所有「僅內部可看」的行程。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9]">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold text-[#2C2A29] flex items-center gap-1">分類</h2>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnShowAll" onclick="setCategoryFilter('all')" class="text-[11px] font-medium text-[#2B463C] hover:underline transition">全部</button>
+                        <button onclick="toggleSidebar()" class="hidden md:flex p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="收合側欄">
+                            <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="categoryFilters" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9] flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold text-[#2C2A29]">
+                        <span id="sidebarListTitle">本月細項</span>
+                    </h2>
+                    <span id="eventCountBadge" class="text-[10px] bg-[#EFEBE3] text-[#5C5549] px-1.5 py-0.5 rounded-full font-medium">0 筆</span>
+                </div>
+                <div id="upcomingEventsList" class="space-y-1.5 overflow-y-auto md:max-h-[calc(100vh-300px)] min-h-[160px] pr-0.5"></div>
+            </div>
+        </aside>
+
+        <!-- 右側主區域：月曆檢視 -->
+        <section class="flex-1 w-full bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-4 sm:p-6 flex flex-col min-w-0">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button id="expandSidebarBtn" onclick="toggleSidebar()" class="hidden p-2 bg-[#EFEBE3] hover:bg-[#E5DEC9] text-[#5C5549] rounded-xl transition flex items-center gap-1.5 text-xs font-medium" title="展開左側分類與細項">
+                        <i data-lucide="panel-left-open" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">分類與細項</span>
+                    </button>
+                    <h2 id="currentMonthYear" class="font-serif text-xl sm:text-2xl font-bold text-[#1F332B] tracking-tight">2027年 1月</h2>
+                    <button onclick="goToToday()" class="px-2.5 py-1 text-xs font-medium bg-[#EFEBE3] hover:bg-[#E5DEC9] text-[#5C5549] rounded-lg transition">回到今天</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="changeMonth(-1)" class="p-2 hover:bg-[#FAF7F2] rounded-xl text-[#5C5549] transition" title="上個月">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="changeMonth(1)" class="p-2 hover:bg-[#FAF7F2] rounded-xl text-[#5C5549] transition" title="下個月">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-xs font-bold text-[#8C8479] uppercase tracking-wider">
+                <div class="text-rose-400">日</div>
+                <div>一</div>
+                <div>二</div>
+                <div>三</div>
+                <div>四</div>
+                <div>五</div>
+                <div class="text-indigo-400">六</div>
+            </div>
+
+            <div id="calendarGrid" class="flex flex-col gap-1 sm:gap-1.5 flex-1"></div>
+        </section>
+    </main>
+
+    <!-- 提示訊息框 (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-[#1F332B] text-[#F8F5F0] px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium pointer-events-none">
+        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">已儲存</span>
+    </div>
+
+    <!-- Modal 0: 雲端同步設定 -->
+    <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'cloudModal')">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-[#E5DEC9]">
+            <div class="px-6 py-4 border-b border-[#EFEBE3] flex items-center justify-between bg-sky-50/60">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-5 h-5 text-sky-600"></i>
+                    <h3 class="text-lg font-bold text-slate-800">雲端同步設定</h3>
+                </div>
+                <button onclick="closeModal('cloudModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-3 text-xs text-sky-800 space-y-1">
+                    <p class="font-bold">💡 提示：</p>
+                    <p>已內建您的 Google Apps Script 網址（結尾為 <b>/exec</b>），所有同事打開網頁都會自動連線！</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Google Apps Script 網址 (/exec)</label>
+                    <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-sky-500 outline-none text-xs transition">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="syncFromCloud(true)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
+                        <span>從雲端讀取</span>
+                    </button>
+                    <button type="button" onclick="syncToCloud(true)" class="px-3 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                        <span>立即上傳雲端</span>
+                    </button>
+                </div>
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                    <p class="text-xs font-bold text-slate-700">前台 / 後台專屬網址</p>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 min-w-0 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+                            <p class="text-[10px] font-bold text-emerald-700">🌐 前台公開網址（僅供觀看）</p>
+                            <p id="publicShareUrlText" class="text-[10px] text-emerald-800/80 truncate"></p>
+                        </div>
+                        <button type="button" onclick="copyShareUrl('public')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shrink-0 transition">複製</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                            <p class="text-[10px] font-bold text-slate-600">🔒 後台管理網址（管理員專用）</p>
+                            <p id="adminShareUrlText" class="text-[10px] text-slate-500 truncate"></p>
+                        </div>
+                        <button type="button" onclick="copyShareUrl('admin')" class="px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shrink-0 transition">複製</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <button type="button" onclick="clearCloudUrl()" class="px-3 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-medium transition">解除連結</button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeModal('cloudModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                        <button type="button" onclick="saveCloudUrl()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-sm font-medium transition">儲存網址</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1: 新增/編輯單筆行程 -->
+    <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'eventModal')">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-[#E5DEC9]">
+            <div class="px-6 py-4 border-b border-[#EFEBE3] flex items-center justify-between bg-[#FAF7F2]">
+                <h3 id="eventModalTitle" class="text-lg font-bold text-[#1F332B]">新增行程</h3>
+                <button onclick="closeModal('eventModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="eventForm" onsubmit="saveEvent(event)" class="p-6 space-y-4">
+                <input type="hidden" id="eventId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">行程標題 *</label>
+                    <input type="text" id="eventTitle" required placeholder="例如：藥師法會、志工培訓..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">日期 *</label>
+                        <input type="date" id="eventDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">時間 (選填)</label>
+                        <input type="time" id="eventTime" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm transition">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">分類</label>
+                        <select id="eventCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none transition"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">專屬顏色 (選填)</label>
+                        <select id="eventColorKey" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none transition">
+                            <option value="">跟隨分類顏色</option>
+                            <option value="gold">鎏金</option>
+                            <option value="jade">墨綠</option>
+                            <option value="rose">玫紅</option>
+                            <option value="slate">靛藍</option>
+                            <option value="purple">紫藤</option>
+                            <option value="teal">青綠</option>
+                            <option value="orange">橘紅</option>
+                            <option value="sakura">櫻粉</option>
+                            <option value="sky">晴空</option>
+                            <option value="moss">松霜</option>
+                            <option value="bronze">暖茶</option>
+                            <option value="charcoal">煙灰</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">貼紙圖案</label>
+                        <input type="text" id="eventEmoji" maxlength="2" placeholder="🙏" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-center outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示權限</label>
+                        <div class="flex gap-1.5">
+                            <label class="flex-1 cursor-pointer border border-slate-200 rounded-xl p-2 flex items-center justify-center gap-1 text-[11px] has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50">
+                                <input type="radio" name="eventVisibility" value="public" checked class="accent-emerald-600">
+                                <span>公開</span>
+                            </label>
+                            <label class="flex-1 cursor-pointer border border-slate-200 rounded-xl p-2 flex items-center justify-center gap-1 text-[11px] has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/50">
+                                <input type="radio" name="eventVisibility" value="internal" class="accent-amber-600">
+                                <span>內部</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">備註 (選填)</label>
+                    <textarea id="eventNotes" rows="2" placeholder="地點、注意事項..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm resize-none outline-none transition"></textarea>
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" id="deleteEventBtn" onclick="deleteCurrentEvent()" class="hidden px-3.5 py-2 text-rose-600 hover:bg-rose-50 rounded-xl text-sm font-medium transition">刪除</button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('eventModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                        <button type="submit" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition">儲存行程</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: 條列式批次匯入 -->
+    <div id="bulkModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'bulkModal')">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-[#E5DEC9]">
+            <div class="px-6 py-4 border-b border-[#EFEBE3] flex items-center justify-between bg-[#FAF7F2]">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="list-plus" class="w-5 h-5 text-[#2B463C]"></i>
+                    <h3 class="text-lg font-bold text-[#1F332B]">條列式批次匯入</h3>
+                </div>
+                <button onclick="closeModal('bulkModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-[#FAF7F2] border border-[#E5DEC9] rounded-2xl p-3.5 text-xs text-[#5C5549] space-y-1">
+                    <p class="font-bold text-[#1F332B]">📌 智慧匯入說明（支援 Word 行事曆格式）：</p>
+                    <p>• 自動辨識 <b>民國年</b>（如 115/12/31、116/01/15）與跨日區間</p>
+                    <p>• 遇到 <b>法會 / 活動 / 護七 / 文教</b> 標題會自動歸類</p>
+                    <p>• 遇到 <b>其他-不列出</b> 段落會自動設為「🔒 僅內部可看」</p>
+                </div>
+                <textarea id="bulkText" rows="7" placeholder="直接把整份行事曆內容複製貼上在這裡即可..." class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#2B463C] outline-none text-sm leading-relaxed transition"></textarea>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">預設分類</label>
+                        <select id="bulkDefaultCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">預設權限</label>
+                        <select id="bulkDefaultVisibility" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
+                            <option value="public">🌐 對外公開顯示</option>
+                            <option value="internal">🔒 僅內部可看</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('bulkModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                    <button type="button" onclick="processBulkImport()" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition">一鍵解析並匯入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: 風格、圖庫與分類顏色管理 -->
+    <div id="styleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'styleModal')">
+        <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] shadow-2xl overflow-hidden border border-[#E5DEC9] flex flex-col">
+            <div class="px-6 py-4 border-b border-[#EFEBE3] flex items-center justify-between bg-[#FAF7F2] shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="palette" class="w-5 h-5 text-[#8C6D46]"></i>
+                    <h3 class="text-lg font-bold text-[#1F332B]">風格、圖庫與分類設定</h3>
+                </div>
+                <button onclick="closeModal('styleModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto flex-1">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">行事曆標題</label>
+                    <input type="text" id="styleTitleInput" placeholder="我的專屬行事曆" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#8C6D46] outline-none text-sm transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">代表圖案 (Emoji)</label>
+                    <input type="text" id="styleEmojiInput" maxlength="2" placeholder="🪷" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-center outline-none mb-2">
+                    <div class="flex flex-wrap gap-1.5 justify-center">
+                        <button type="button" onclick="pickEmoji('🪷')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-lg transition">🪷</button>
+                        <button type="button" onclick="pickEmoji('🙏')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-lg transition">🙏</button>
+                        <button type="button" onclick="pickEmoji('✨')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-lg transition">✨</button>
+                        <button type="button" onclick="pickEmoji('🌸')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-lg transition">🌸</button>
+                        <button type="button" onclick="pickEmoji('📚')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-lg transition">📚</button>
+                        <button type="button" onclick="pickEmoji('🗓️')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-lg transition">🗓️</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">或上傳專屬圖片 / Logo</label>
+                    <div class="flex items-center gap-2">
+                        <input type="file" id="styleImageInput" accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#FAF7F2] file:text-[#8C6D46] cursor-pointer">
+                        <button type="button" onclick="clearCustomImage()" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl shrink-0 transition">移除</button>
+                    </div>
+                </div>
+                <!-- 我的專屬圖庫 -->
+                <div class="pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-bold text-slate-700">我的專屬圖庫（可存多張）</label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="clearAllGallery()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded-lg text-[11px] font-medium transition">清空圖庫</button>
+                            <label class="cursor-pointer px-2.5 py-1 bg-[#FAF7F2] hover:bg-[#EFEBE3] text-[#8C6D46] rounded-lg text-[11px] font-bold transition">
+                                + 上傳至圖庫
+                                <input type="file" accept="image/*" multiple onchange="handleGalleryUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                    <div id="styleGalleryGrid" class="grid grid-cols-4 gap-2 max-h-28 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-100"></div>
+                </div>
+                <!-- 分類選項與顏色管理 -->
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    <label class="block text-xs font-bold text-slate-700">分類選項與顏色管理（可直接修改名稱/顏色）</label>
+                    <div id="customCategoriesList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                    <div class="flex items-center gap-1.5 pt-1">
+                        <input type="text" id="newCatEmoji" maxlength="2" placeholder="📌" class="w-10 px-1.5 py-1.5 rounded-xl border border-slate-200 text-xs text-center outline-none">
+                        <input type="text" id="newCatLabel" placeholder="新分類名稱..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs outline-none">
+                        <select id="newCatColor" class="px-2 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
+                            <option value="gold">鎏金</option>
+                            <option value="jade">墨綠</option>
+                            <option value="rose">玫紅</option>
+                            <option value="slate">靛藍</option>
+                            <option value="purple">紫藤</option>
+                            <option value="teal">青綠</option>
+                            <option value="orange">橘紅</option>
+                            <option value="sakura">櫻粉</option>
+                            <option value="sky">晴空</option>
+                            <option value="moss">松霜</option>
+                            <option value="bronze">暖茶</option>
+                            <option value="charcoal">煙灰</option>
+                        </select>
+                        <button type="button" onclick="addCustomCategory()" class="px-3 py-1.5 bg-[#2B463C] text-white rounded-xl text-xs font-bold shrink-0">新增</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('styleModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm font-medium transition">取消</button>
+                    <button type="button" onclick="saveStyleSettings()" class="px-5 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-white rounded-xl text-sm font-medium shadow-md transition">套用設定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: 群組轉發海報產生器 -->
+    <div id="posterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="handleBackdropClick(event, 'posterModal')">
+        <div class="bg-white rounded-3xl w-full max-w-4xl max-h-[92vh] shadow-2xl overflow-hidden border border-[#E5DEC9] flex flex-col">
+            <div class="px-6 py-4 border-b border-[#EFEBE3] flex items-center justify-between bg-amber-50/60 shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="image" class="w-5 h-5 text-amber-600"></i>
+                    <h3 class="text-lg font-bold text-slate-800">製作群組轉發海報</h3>
+                </div>
+                <button onclick="closeModal('posterModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-200/50 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-6 flex flex-col lg:flex-row gap-6 bg-slate-100/70">
+                <div class="w-full lg:w-64 shrink-0 space-y-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報主標題</label>
+                            <input type="text" id="posterTitleInput" value="一一六年度重要行事曆" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">海報副標題</label>
+                            <input type="text" id="posterSubtitleInput" value="" placeholder="留白則自動顯示公開/內部" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">頁尾文字</label>
+                            <input type="text" id="posterFooterInput" value="" placeholder="例如：歡迎轉發分享" oninput="renderPosterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">顯示範圍</label>
+                            <select id="posterScope" onchange="initPosterEventSelection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none">
+                                <option value="all_visible">所有已篩選行程</option>
+                                <option value="current_month">僅目前檢視月份</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-slate-600">挑選行程</label>
+                                <div class="flex items-center gap-2 text-[11px]">
+                                    <button type="button" onclick="toggleAllPosterEvents(true)" class="text-amber-700 hover:underline font-medium">全選</button>
+                                    <button type="button" onclick="toggleAllPosterEvents(false)" class="text-slate-400 hover:underline">全不選</button>
+                                </div>
+                            </div>
+                            <div id="posterEventSelector" class="max-h-36 overflow-y-auto space-y-1 pr-1 border border-slate-100 rounded-xl p-2 bg-slate-50/60"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="posterFont" onchange="renderPosterPreview()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
+                                <option value="sans">現代黑體</option>
+                                <option value="serif">典雅明體</option>
+                            </select>
+                            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs cursor-pointer">
+                                <input type="checkbox" id="posterShowEmoji" checked onchange="renderPosterPreview()" class="accent-amber-600">
+                                <span>顯示圖示</span>
+                            </label>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <input type="file" id="posterBgInput" accept="image/*" onchange="handlePosterBgUpload(event)" class="block w-full text-[11px] text-slate-500">
+                                <button type="button" onclick="clearPosterBg()" class="px-2 py-1 text-[11px] text-rose-600 hover:bg-rose-50 rounded-lg shrink-0">移除</button>
+                            </div>
+                            <div id="posterGalleryPicker" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setPosterTheme('zen')" class="py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold">禪意金</button>
+                            <button type="button" onclick="setPosterTheme('jade')" class="py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold">清涼綠</button>
+                            <button type="button" onclick="setPosterTheme('ink')" class="py-2 rounded-xl border border-slate-600 bg-slate-800 text-amber-200 text-xs font-bold">水墨雅</button>
+                        </div>
+                        <button type="button" onclick="downloadPosterImage()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-md transition">下載成圖片 (PNG)</button>
+                    </div>
+                </div>
+                <div class="flex-1 flex justify-center items-start">
+                    <div id="posterCanvas" class="relative overflow-hidden w-full max-w-[460px] rounded-3xl p-6 shadow-xl border transition-all duration-300 bg-cover bg-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
