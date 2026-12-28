@@ -34,7 +34,7 @@
             charcoal: { bg: 'bg-[#F1F1F0]', text: 'text-[#40403E]', border: 'border-[#D4D4D1]', dot: 'bg-[#6B6B68]' }
         };
 
-        // 預設五大分類（含「國定假日」）
+        // 預設分類設定（含國定假日）
         const DEFAULT_CATEGORIES = {
             dharma:   { id: 'dharma',   label: '法會',     emoji: '🙏', colorKey: 'gold',   ...COLOR_PRESETS.gold },
             activity: { id: 'activity', label: '活動',     emoji: '🎉', colorKey: 'rose',   ...COLOR_PRESETS.rose },
@@ -43,18 +43,29 @@
             holiday:  { id: 'holiday',  label: '國定假日', emoji: '🇹🇼', colorKey: 'orange', ...COLOR_PRESETS.orange }
         };
 
-        // 2027（民國116年）台灣真正國定假日資料
+        // 2027（民國116年）台灣官方完整國定假日與補假日（依行政院人事行政總處公告及《紀念日及節日實施條例》）
         const TAIWAN_HOLIDAYS_2027 = [
             { id: 'hol-2027-01-01', date: '2027-01-01', title: '中華民國開國紀念日 (元旦)', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '01/01', isSystemHoliday: true },
+            { id: 'hol-2027-02-04', date: '2027-02-04', title: '小年夜 (除夕前一日)', category: 'holiday', emoji: '🧧', visibility: 'public', displayRange: '02/04', isSystemHoliday: true },
             { id: 'hol-2027-02-05', date: '2027-02-05', title: '農曆除夕', category: 'holiday', emoji: '🧧', visibility: 'public', displayRange: '02/05', isSystemHoliday: true },
             { id: 'hol-2027-02-06', date: '2027-02-06', endDate: '2027-02-08', title: '春節 (初一～初三)', category: 'holiday', emoji: '🧧', visibility: 'public', displayRange: '02/06～02/08', isSystemHoliday: true },
+            { id: 'hol-2027-02-09', date: '2027-02-09', endDate: '2027-02-10', title: '春節補假 (補初一、初二)', category: 'holiday', emoji: '🧧', visibility: 'public', displayRange: '02/09～02/10', isSystemHoliday: true },
             { id: 'hol-2027-02-28', date: '2027-02-28', title: '和平紀念日 (228)', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '02/28', isSystemHoliday: true },
+            { id: 'hol-2027-03-01', date: '2027-03-01', title: '和平紀念日補假', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '03/01', isSystemHoliday: true },
             { id: 'hol-2027-04-04', date: '2027-04-04', title: '兒童節', category: 'holiday', emoji: '🎈', visibility: 'public', displayRange: '04/04', isSystemHoliday: true },
             { id: 'hol-2027-04-05', date: '2027-04-05', title: '民族掃墓節 (清明節)', category: 'holiday', emoji: '🌿', visibility: 'public', displayRange: '04/05', isSystemHoliday: true },
+            { id: 'hol-2027-04-06', date: '2027-04-06', title: '兒童節補假', category: 'holiday', emoji: '🎈', visibility: 'public', displayRange: '04/06', isSystemHoliday: true },
+            { id: 'hol-2027-04-30', date: '2027-04-30', title: '勞動節補假', category: 'holiday', emoji: '🛠️', visibility: 'public', displayRange: '04/30', isSystemHoliday: true },
             { id: 'hol-2027-05-01', date: '2027-05-01', title: '勞動節', category: 'holiday', emoji: '🛠️', visibility: 'public', displayRange: '05/01', isSystemHoliday: true },
             { id: 'hol-2027-06-09', date: '2027-06-09', title: '端午節', category: 'holiday', emoji: '🐉', visibility: 'public', displayRange: '06/09', isSystemHoliday: true },
             { id: 'hol-2027-09-15', date: '2027-09-15', title: '中秋節', category: 'holiday', emoji: '🌕', visibility: 'public', displayRange: '09/15', isSystemHoliday: true },
-            { id: 'hol-2027-10-10', date: '2027-10-10', title: '國慶日 (雙十節)', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '10/10', isSystemHoliday: true }
+            { id: 'hol-2027-09-28', date: '2027-09-28', title: '教師節 (孔子誕辰紀念日)', category: 'holiday', emoji: '📚', visibility: 'public', displayRange: '09/28', isSystemHoliday: true },
+            { id: 'hol-2027-10-10', date: '2027-10-10', title: '國慶日 (雙十節)', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '10/10', isSystemHoliday: true },
+            { id: 'hol-2027-10-11', date: '2027-10-11', title: '國慶日補假', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '10/11', isSystemHoliday: true },
+            { id: 'hol-2027-10-25', date: '2027-10-25', title: '臺灣光復暨金門古寧頭大捷紀念日', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '10/25', isSystemHoliday: true },
+            { id: 'hol-2027-12-24', date: '2027-12-24', title: '行憲紀念日補假', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '12/24', isSystemHoliday: true },
+            { id: 'hol-2027-12-25', date: '2027-12-25', title: '行憲紀念日', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '12/25', isSystemHoliday: true },
+            { id: 'hol-2027-12-31', date: '2027-12-31', title: '117年開國紀念日補假', category: 'holiday', emoji: '🇹🇼', visibility: 'public', displayRange: '12/31', isSystemHoliday: true }
         ];
 
         let state = {
@@ -573,10 +584,30 @@
         function changeMonth(delta) { state.currentDate.setMonth(state.currentDate.getMonth() + delta); renderCalendar(); renderSidebarList(); }
         function goToToday() { state.currentDate = new Date(); renderCalendar(); renderSidebarList(); }
         function toggleSidebar() {
-            const sidebar = document.getElementById('leftSidebar'), expandBtn = document.getElementById('expandSidebarBtn');
-            const isHidden = sidebar.classList.contains('hidden');
-            if (isHidden) { sidebar.classList.remove('hidden'); sidebar.classList.add('flex'); expandBtn.classList.add('hidden'); }
-            else { sidebar.classList.add('hidden'); sidebar.classList.remove('flex'); expandBtn.classList.remove('hidden'); }
+            const sidebar = document.getElementById('leftSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const expandBtn = document.getElementById('expandSidebarBtn');
+            const isMobile = window.innerWidth < 768;
+
+            if (isMobile) {
+                const isClosed = sidebar.classList.contains('-translate-x-full');
+                if (isClosed) {
+                    sidebar.classList.remove('-translate-x-full');
+                    if (backdrop) backdrop.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    if (backdrop) backdrop.classList.add('hidden');
+                }
+            } else {
+                const isHidden = sidebar.classList.contains('md:hidden');
+                if (isHidden) {
+                    sidebar.classList.remove('md:hidden');
+                    if (expandBtn) expandBtn.classList.add('hidden');
+                } else {
+                    sidebar.classList.add('md:hidden');
+                    if (expandBtn) expandBtn.classList.remove('hidden');
+                }
+            }
             lucide.createIcons();
         }
         function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
@@ -867,83 +898,95 @@
 
     <!-- 頂部導覽列 -->
     <header class="bg-[#FCFAF6]/90 backdrop-blur-md sticky top-0 z-30 border-b border-[#E5DEC9] px-4 sm:px-6 py-3.5 shadow-[0_2px_12px_rgba(44,42,41,0.03)]">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <!-- 左側：個人風格標題與頭像 -->
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                <div class="flex items-center gap-3.5">
-                    <button id="brandIconBtn" onclick="openStyleModal()" class="relative group w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2B463C] to-[#1E332B] flex items-center justify-center text-[#E8D5B5] shadow-md overflow-hidden border border-[#C8B288]/50 transition transform hover:scale-105" title="點擊更換專屬圖案">
-                        <span id="brandIconEmoji" class="text-2xl">🪷</span>
-                        <img id="brandIconImg" src="" alt="Brand Icon" class="hidden w-full h-full object-cover">
-                        <div class="admin-only absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                            <i data-lucide="camera" class="w-4 h-4 text-white"></i>
-                        </div>
-                    </button>
-                    <div>
-                        <h1 id="calendarTitle" class="font-serif text-lg sm:text-xl font-bold text-[#1F332B] tracking-wide cursor-pointer hover:text-[#8C6D46] transition" onclick="openStyleModal()">我的專屬行事曆</h1>
-                        <p class="text-xs text-[#78716C] flex items-center gap-1.5 mt-0.5">
-                            <span>後台管理版</span>
-                            <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-[#EFEBE3] text-[#78716C]">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#A8A29E]"></span>本機模式
-                            </span>
-                        </p>
-                    </div>
-                </div>
-
-                <button onclick="openEventModal()" class="admin-only sm:hidden p-2.5 bg-[#2B463C] text-[#F8F5F0] rounded-xl shadow-sm active:scale-95">
-                    <i data-lucide="plus" class="w-5 h-5"></i>
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <!-- 左側：漢堡伸縮按鈕＋個人風格標題與頭像 -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5">
+                <button onclick="toggleSidebar()" class="p-2 -ml-1 text-[#2B463C] hover:bg-[#EFEBE3] rounded-xl transition flex items-center justify-center" title="展開/收合左側功能欄">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
+                <button id="brandIconBtn" onclick="openStyleModal()" class="relative group w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-[#2B463C] to-[#1E332B] flex items-center justify-center text-[#E8D5B5] shadow-md overflow-hidden border border-[#C8B288]/50 transition transform hover:scale-105" title="點擊更換專屬圖案">
+                    <span id="brandIconEmoji" class="text-xl sm:text-2xl">🪷</span>
+                    <img id="brandIconImg" src="" alt="Brand Icon" class="hidden w-full h-full object-cover">
+                    <div class="admin-only absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                        <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                    </div>
+                </button>
+                <div>
+                    <h1 id="calendarTitle" class="font-serif text-base sm:text-xl font-bold text-[#1F332B] tracking-wide cursor-pointer hover:text-[#8C6D46] transition" onclick="openStyleModal()">我的專屬行事曆</h1>
+                    <p class="text-[11px] sm:text-xs text-[#78716C] flex items-center gap-1.5 mt-0.5">
+                        <span>後台管理版</span>
+                        <span id="cloudStatusDot" class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-[#EFEBE3] text-[#78716C]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#A8A29E]"></span>本機模式
+                        </span>
+                    </p>
+                </div>
             </div>
 
-            <!-- 右側：操作按鈕與公開/內部切換 -->
-            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
-                <div class="admin-only bg-[#EFEBE3] p-1 rounded-xl flex items-center text-xs sm:text-sm font-medium border border-[#E5DEC9]">
-                    <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 bg-white text-[#2C2A29] shadow-sm">
-                        <i data-lucide="lock" class="w-3.5 h-3.5 text-[#A67C52]"></i>
-                        <span>內部完整檢視</span>
-                    </button>
-                    <button id="viewModePublic" onclick="setViewMode('public')" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 text-[#78716C] hover:text-[#2C2A29]">
-                        <i data-lucide="globe" class="w-3.5 h-3.5 text-[#3B6E5C]"></i>
-                        <span>對外公開預覽</span>
-                    </button>
-                </div>
-
-                <button onclick="copyLineAnnouncement()" class="px-3 py-2 bg-[#F2F6F4] border border-[#C9DBD2] text-[#2B5446] hover:bg-[#E6EFEA] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm" title="複製本月行程文字，直接貼到 LINE 群組">
-                    <i data-lucide="copy" class="w-4 h-4 text-[#3B6E5C]"></i>
-                    <span class="hidden md:inline">複製公告</span>
-                </button>
-
-                <button onclick="openCloudModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="cloud" class="w-4 h-4 text-[#6B7E8A]"></i>
-                    <span class="hidden md:inline">雲端同步</span>
-                </button>
-
-                <button onclick="openStyleModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="palette" class="w-4 h-4 text-[#8C6D46]"></i>
-                    <span class="hidden md:inline">風格與分類</span>
-                </button>
-
-                <button onclick="openPosterModal()" class="px-3 py-2 bg-[#F9F3E8] border border-[#E4D1B1] text-[#7A5931] hover:bg-[#F2E7D3] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="image" class="w-4 h-4 text-[#9A7240]"></i>
-                    <span>製作轉發海報</span>
-                </button>
-
-                <button onclick="openBulkModal()" class="admin-only px-3 py-2 bg-white border border-[#E5DEC9] text-[#2B463C] hover:bg-[#FAF7F2] rounded-xl text-sm font-medium transition flex items-center gap-1.5 shadow-sm">
-                    <i data-lucide="list-plus" class="w-4 h-4 text-[#2B463C]"></i>
-                    <span>條列式匯入</span>
-                </button>
-
-                <button onclick="openEventModal()" class="admin-only hidden sm:flex px-4 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-[#F8F5F0] rounded-xl text-sm font-medium transition items-center gap-1.5 shadow-md active:scale-95">
+            <!-- 右側：快速新增按鈕 -->
+            <div class="flex items-center gap-2">
+                <button onclick="openEventModal()" class="admin-only px-3 sm:px-4 py-2 bg-[#2B463C] hover:bg-[#1F332B] text-[#F8F5F0] rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-md active:scale-95">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>新增行程</span>
+                    <span class="hidden sm:inline">新增行程</span>
                 </button>
             </div>
         </div>
     </header>
 
+    <!-- 手機版側欄半透明遮罩 -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
     <!-- 主內容區 -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col md:flex-row items-start gap-4 transition-all duration-300">
-        <!-- 左側展開欄位 -->
-        <aside id="leftSidebar" class="w-full md:w-52 flex flex-col gap-2.5 shrink-0 md:sticky md:top-20 transition-all duration-300">
+        <!-- 左側可伸縮抽屜欄位（手機版預設收合在左側滑出，電腦版可收合） -->
+        <aside id="leftSidebar" class="fixed md:sticky inset-y-0 left-0 md:top-20 z-50 md:z-20 w-72 md:w-56 max-w-[85vw] bg-[#F8F5F0] md:bg-transparent p-4 md:p-0 shadow-2xl md:shadow-none transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col gap-3 overflow-y-auto md:max-h-[calc(100vh-5.5rem)] shrink-0">
+            <!-- 手機版抽屜頂部關閉列 -->
+            <div class="flex md:hidden items-center justify-between pb-2 border-b border-[#E5DEC9]">
+                <span class="font-serif font-bold text-[#1F332B] flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#8C6D46]"></i>
+                    <span>功能與篩選</span>
+                </span>
+                <button onclick="toggleSidebar()" class="p-1.5 text-slate-500 hover:bg-[#EFEBE3] rounded-xl transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 快捷功能與檢視權限（統一收納於左側伸縮欄位） -->
+            <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9] space-y-1.5">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xs font-bold text-[#2C2A29]">操作功能</h2>
+                    <button onclick="toggleSidebar()" class="hidden md:flex p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="收合側欄（滿版行事曆）">
+                        <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div class="admin-only bg-[#EFEBE3] p-1 rounded-xl grid grid-cols-2 gap-1 text-[11px] font-medium border border-[#E5DEC9]">
+                    <button id="viewModeInternal" onclick="setViewMode('internal')" class="px-2 py-1 rounded-lg transition flex items-center justify-center gap-1 bg-white text-[#2C2A29] shadow-sm">
+                        <i data-lucide="lock" class="w-3 h-3 text-[#A67C52]"></i>
+                        <span>內部</span>
+                    </button>
+                    <button id="viewModePublic" onclick="setViewMode('public')" class="px-2 py-1 rounded-lg transition flex items-center justify-center gap-1 text-[#78716C] hover:text-[#2C2A29]">
+                        <i data-lucide="globe" class="w-3 h-3 text-[#3B6E5C]"></i>
+                        <span>公開</span>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 gap-1.5 pt-1">
+                    <button onclick="copyLineAnnouncement()" class="w-full px-2.5 py-2 bg-[#F2F6F4] border border-[#C9DBD2] text-[#2B5446] hover:bg-[#E6EFEA] rounded-xl text-xs font-medium transition flex items-center gap-2">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-[#3B6E5C]"></i><span>複製 LINE 公告</span>
+                    </button>
+                    <button onclick="openPosterModal()" class="w-full px-2.5 py-2 bg-[#F9F3E8] border border-[#E4D1B1] text-[#7A5931] hover:bg-[#F2E7D3] rounded-xl text-xs font-medium transition flex items-center gap-2">
+                        <i data-lucide="image" class="w-3.5 h-3.5 text-[#9A7240]"></i><span>製作轉發海報</span>
+                    </button>
+                    <button onclick="openBulkModal()" class="admin-only w-full px-2.5 py-2 bg-white border border-[#E5DEC9] text-[#2B463C] hover:bg-[#FAF7F2] rounded-xl text-xs font-medium transition flex items-center gap-2">
+                        <i data-lucide="list-plus" class="w-3.5 h-3.5 text-[#2B463C]"></i><span>條列式匯入</span>
+                    </button>
+                    <button onclick="openStyleModal()" class="admin-only w-full px-2.5 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-xs font-medium transition flex items-center gap-2">
+                        <i data-lucide="palette" class="w-3.5 h-3.5 text-[#8C6D46]"></i><span>風格與分類</span>
+                    </button>
+                    <button onclick="openCloudModal()" class="admin-only w-full px-2.5 py-2 bg-white border border-[#E5DEC9] text-[#4A4640] hover:bg-[#FAF7F2] rounded-xl text-xs font-medium transition flex items-center gap-2">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5 text-[#6B7E8A]"></i><span>雲端同步</span>
+                    </button>
+                </div>
+            </div>
+
             <div id="publicBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-emerald-800 text-xs shadow-sm">
                 <div class="flex items-start gap-2">
                     <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
@@ -956,13 +999,8 @@
 
             <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-[#E5DEC9]">
                 <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-xs font-bold text-[#2C2A29] flex items-center gap-1">分類</h2>
-                    <div class="flex items-center gap-1.5">
-                        <button id="btnShowAll" onclick="setCategoryFilter('all')" class="text-[11px] font-medium text-[#2B463C] hover:underline transition">全部</button>
-                        <button onclick="toggleSidebar()" class="hidden md:flex p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition" title="收合側欄">
-                            <i data-lucide="panel-left-close" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
+                    <h2 class="text-xs font-bold text-[#2C2A29] flex items-center gap-1">分類篩選</h2>
+                    <button id="btnShowAll" onclick="setCategoryFilter('all')" class="text-[11px] font-medium text-[#2B463C] hover:underline transition">全部</button>
                 </div>
                 <div id="categoryFilters" class="grid grid-cols-2 gap-1.5"></div>
             </div>
@@ -974,7 +1012,7 @@
                     </h2>
                     <span id="eventCountBadge" class="text-[10px] bg-[#EFEBE3] text-[#5C5549] px-1.5 py-0.5 rounded-full font-medium">0 筆</span>
                 </div>
-                <div id="upcomingEventsList" class="space-y-1.5 overflow-y-auto md:max-h-[calc(100vh-300px)] min-h-[160px] pr-0.5"></div>
+                <div id="upcomingEventsList" class="space-y-1.5 overflow-y-auto min-h-[140px] pr-0.5"></div>
             </div>
         </aside>
 
